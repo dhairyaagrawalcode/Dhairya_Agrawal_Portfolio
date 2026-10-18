@@ -26,6 +26,7 @@ import {
   FiCheckCircle,
   FiYoutube,
 } from "react-icons/fi";
+import { SiCodeforces } from "react-icons/si";
 
 // Static definitions for your primary routing links
 const SOCIAL_LINKS = [
@@ -59,6 +60,12 @@ const SOCIAL_LINKS = [
     icon: <FiYoutube size={16} />,
     hoverColor: "hover:text-[#FF0033]",
   },
+  {
+    name: "CodeForces",
+    url: "https://codeforces.com/profile/dhairyaagrawalcode",
+    icon: <SiCodeforces size={16} />,
+    hoverColor: "hover:text-[#1382C4]",
+  }
 ];
 
 // =========================================================
