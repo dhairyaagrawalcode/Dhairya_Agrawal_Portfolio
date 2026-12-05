@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 interface RevealOnScrollProps {
   children: React.ReactNode;
@@ -13,23 +13,26 @@ interface RevealOnScrollProps {
 export function RevealOnScroll({
   children,
   delay = 0,
-  y = 28,
+  y = 24,
   className = "",
 }: RevealOnScrollProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 0.1 });
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{
-        duration: 0.65,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className}>
+      <motion.div
+        initial={{ opacity: 0, y }}
+        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+        transition={{
+          duration: 0.6,
+          delay,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
@@ -44,14 +47,16 @@ export function MaskedLine({
   delay = 0,
   className = "",
 }: MaskedLineProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 0.1 });
+
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div ref={ref} className={`overflow-hidden ${className}`}>
       <motion.div
-        initial={{ y: "105%", opacity: 0.2 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: true, amount: 0.4 }}
+        initial={{ y: "100%", opacity: 0 }}
+        animate={inView ? { y: 0, opacity: 1 } : { y: "100%", opacity: 0 }}
         transition={{
-          duration: 0.72,
+          duration: 0.68,
           delay,
           ease: [0.22, 1, 0.36, 1],
         }}

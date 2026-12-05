@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Award, Briefcase, TrendingUp } from "lucide-react";
 import { MaskedLine } from "./ScrollReveal";
@@ -14,18 +14,31 @@ interface BackgroundSectionProps {
 
 type TabId = "journey" | "milestones" | "skills";
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: "journey", label: "Experience" },
-  { id: "milestones", label: "Milestones" },
-  { id: "skills", label: "Skills & Stack" },
-];
-
 export function BackgroundSection({
   journey,
   milestones,
   techInventory,
 }: BackgroundSectionProps) {
-  const [activeTab, setActiveTab] = useState<TabId>("journey");
+  const availableTabs = useMemo(() => {
+    const tabs: { id: TabId; label: string }[] = [];
+    if (journey.length > 0) tabs.push({ id: "journey", label: "Experience" });
+    if (milestones.length > 0)
+      tabs.push({ id: "milestones", label: "Milestones" });
+    if (techInventory.length > 0)
+      tabs.push({ id: "skills", label: "Skills & Stack" });
+    return tabs;
+  }, [journey.length, milestones.length, techInventory.length]);
+
+  const [selectedTab, setSelectedTab] = useState<TabId | null>(null);
+
+  if (availableTabs.length === 0) {
+    return null;
+  }
+
+  const activeTab: TabId =
+    selectedTab && availableTabs.some((t) => t.id === selectedTab)
+      ? selectedTab
+      : availableTabs[0].id;
 
   return (
     <section
@@ -48,50 +61,52 @@ export function BackgroundSection({
             </MaskedLine>
           </div>
 
-          {/* Editorial Pill Tabs */}
-          <div
-            role="tablist"
-            aria-label="Background sections"
-            className="inline-flex max-w-full overflow-x-auto rounded-full border border-white/[0.09] bg-[#101216] p-1 self-start sm:self-auto"
-          >
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  id={`tab-${tab.id}`}
-                  aria-selected={isActive}
-                  aria-controls={`panel-${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
-                    isActive
-                      ? "text-[#07080a]"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="editorial-bg-tab"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 34,
-                      }}
-                      className="absolute inset-0 rounded-full bg-[#f4f4f0]"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* Editorial Pill Tabs (only shown when 2+ tabs have data) */}
+          {availableTabs.length > 1 && (
+            <div
+              role="tablist"
+              aria-label="Background sections"
+              className="inline-flex max-w-full overflow-x-auto rounded-full border border-white/[0.09] bg-[#101216] p-1 self-start sm:self-auto"
+            >
+              {availableTabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    id={`tab-${tab.id}`}
+                    aria-selected={isActive}
+                    aria-controls={`panel-${tab.id}`}
+                    onClick={() => setSelectedTab(tab.id)}
+                    className={`relative whitespace-nowrap rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                      isActive
+                        ? "text-[#07080a]"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="editorial-bg-tab"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                        className="absolute inset-0 rounded-full bg-[#f4f4f0]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        <div className="min-h-[280px]">
+        <div className="min-h-[240px]">
           <AnimatePresence mode="wait">
-            {activeTab === "journey" && (
+            {activeTab === "journey" && journey.length > 0 && (
               <motion.div
                 key="journey"
                 role="tabpanel"
@@ -102,46 +117,40 @@ export function BackgroundSection({
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22 }}
               >
-                {journey.length === 0 ? (
-                  <p className="rounded-2xl border border-white/[0.08] bg-[#101216]/80 p-10 text-center text-sm text-zinc-400">
-                    Experience &amp; education entries will grow here over 2026–2030.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
-                    {journey.map((item, idx) => (
-                      <div
-                        key={item.id ?? idx}
-                        className="grid grid-cols-1 gap-4 py-7 transition-colors hover:bg-white/[0.015] sm:px-3 md:grid-cols-12"
-                      >
-                        <div className="md:col-span-3 space-y-1.5">
-                          <span className="block font-mono text-xs text-zinc-400 tabular-nums">
-                            {item.period}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
-                            <Briefcase className="h-3 w-3" aria-hidden="true" />
-                            {item.type}
-                          </span>
-                        </div>
-
-                        <div className="md:col-span-9 space-y-1.5">
-                          <h3 className="text-lg font-medium tracking-tight text-[#f4f4f0]">
-                            {item.role}
-                          </h3>
-                          <p className="font-mono text-xs text-zinc-400">
-                            {item.institution}
-                          </p>
-                          <p className="pt-1 max-w-2xl text-sm leading-relaxed text-zinc-400">
-                            {item.description}
-                          </p>
-                        </div>
+                <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                  {journey.map((item, idx) => (
+                    <div
+                      key={item.id ?? idx}
+                      className="grid grid-cols-1 gap-4 py-7 transition-colors hover:bg-white/[0.015] sm:px-3 md:grid-cols-12"
+                    >
+                      <div className="md:col-span-3 space-y-1.5">
+                        <span className="block font-mono text-xs text-zinc-400 tabular-nums">
+                          {item.period}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
+                          <Briefcase className="h-3 w-3" aria-hidden="true" />
+                          {item.type}
+                        </span>
                       </div>
-                    ))}
-                  </div>
-                )}
+
+                      <div className="md:col-span-9 space-y-1.5">
+                        <h3 className="text-lg font-medium tracking-tight text-[#f4f4f0]">
+                          {item.role}
+                        </h3>
+                        <p className="font-mono text-xs text-zinc-400">
+                          {item.institution}
+                        </p>
+                        <p className="pt-1 max-w-2xl text-sm leading-relaxed text-zinc-400">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </motion.div>
             )}
 
-            {activeTab === "milestones" && (
+            {activeTab === "milestones" && milestones.length > 0 && (
               <motion.div
                 key="milestones"
                 role="tabpanel"
@@ -152,53 +161,47 @@ export function BackgroundSection({
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22 }}
               >
-                {milestones.length === 0 ? (
-                  <p className="rounded-2xl border border-white/[0.08] bg-[#101216]/80 p-10 text-center text-sm text-zinc-400">
-                    Awards, hackathon wins, and contest milestones will appear here.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {milestones.map((mile, idx) => (
-                      <div
-                        key={mile.id ?? idx}
-                        className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#101216]/90 p-6 transition-colors hover:border-white/[0.18]"
-                      >
-                        <div className="space-y-3.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
-                              <Award className="h-4 w-4" aria-hidden="true" />
-                            </div>
-                            {mile.tag && (
-                              <span className="rounded-full border border-white/[0.08] bg-[#07080a] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                                {mile.tag}
-                              </span>
-                            )}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {milestones.map((mile, idx) => (
+                    <div
+                      key={mile.id ?? idx}
+                      className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#101216]/90 p-6 transition-colors hover:border-white/[0.18]"
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+                            <Award className="h-4 w-4" aria-hidden="true" />
                           </div>
-                          <h3 className="text-base font-medium text-[#f4f4f0]">
-                            {mile.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed text-zinc-400">
-                            {mile.description}
-                          </p>
+                          {mile.tag && (
+                            <span className="rounded-full border border-white/[0.08] bg-[#07080a] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                              {mile.tag}
+                            </span>
+                          )}
                         </div>
-
-                        {mile.award && (
-                          <div className="mt-5 flex items-center gap-1.5 border-t border-white/[0.07] pt-3.5 font-mono text-xs font-medium text-amber-300">
-                            <TrendingUp
-                              className="h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span>{mile.award}</span>
-                          </div>
-                        )}
+                        <h3 className="text-base font-medium text-[#f4f4f0]">
+                          {mile.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-zinc-400">
+                          {mile.description}
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                )}
+
+                      {mile.award && (
+                        <div className="mt-5 flex items-center gap-1.5 border-t border-white/[0.07] pt-3.5 font-mono text-xs font-medium text-amber-300">
+                          <TrendingUp
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{mile.award}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </motion.div>
             )}
 
-            {activeTab === "skills" && (
+            {activeTab === "skills" && techInventory.length > 0 && (
               <motion.div
                 key="skills"
                 role="tabpanel"
@@ -209,53 +212,47 @@ export function BackgroundSection({
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22 }}
               >
-                {techInventory.length === 0 ? (
-                  <p className="rounded-2xl border border-white/[0.08] bg-[#101216]/80 p-10 text-center text-sm text-zinc-400">
-                    Technical skills will appear here.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {techInventory.map((skill, idx) => (
-                      <div
-                        key={skill.id ?? idx}
-                        className="rounded-2xl border border-white/[0.08] bg-[#101216]/90 p-5 transition-colors hover:border-white/[0.18]"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <h3 className="text-sm font-medium text-[#f4f4f0]">
-                            {skill.name}
-                          </h3>
-                          <div className="flex items-center gap-2 font-mono">
-                            {skill.status && (
-                              <span className="rounded-full border border-white/[0.08] bg-[#07080a] px-2.5 py-0.5 text-[10px] text-zinc-400">
-                                {skill.status}
-                              </span>
-                            )}
-                            <span className="text-xs font-semibold text-zinc-200 tabular-nums">
-                              {skill.bar_width}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {techInventory.map((skill, idx) => (
+                    <div
+                      key={skill.id ?? idx}
+                      className="rounded-2xl border border-white/[0.08] bg-[#101216]/90 p-5 transition-colors hover:border-white/[0.18]"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-medium text-[#f4f4f0]">
+                          {skill.name}
+                        </h3>
+                        <div className="flex items-center gap-2 font-mono">
+                          {skill.status && (
+                            <span className="rounded-full border border-white/[0.08] bg-[#07080a] px-2.5 py-0.5 text-[10px] text-zinc-400">
+                              {skill.status}
                             </span>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                          <motion.div
-                            initial={{ scaleX: 0 }}
-                            animate={{ scaleX: 1 }}
-                            transition={{
-                              duration: 0.7,
-                              delay: Math.min(idx * 0.05, 0.25),
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            style={{
-                              width: skill.bar_width,
-                              transformOrigin: "left",
-                            }}
-                            className="h-full rounded-full bg-gradient-to-r from-zinc-200 to-blue-400"
-                          />
+                          )}
+                          <span className="text-xs font-semibold text-zinc-200 tabular-nums">
+                            {skill.bar_width}
+                          </span>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+
+                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                        <motion.div
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{
+                            duration: 0.7,
+                            delay: Math.min(idx * 0.05, 0.25),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          style={{
+                            width: skill.bar_width,
+                            transformOrigin: "left",
+                          }}
+                          className="h-full rounded-full bg-gradient-to-r from-zinc-200 to-blue-400"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
