@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { useSound } from "./SoundProvider";
 import type { CFRatingPoint } from "@/types/portfolio";
 
 interface RatingGraphProps {
@@ -10,19 +12,20 @@ interface RatingGraphProps {
 
 export function RatingGraph({ history, accentHex }: RatingGraphProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const { playHover } = useSound();
 
   if (!history || history.length === 0) {
     return (
-      <div className="flex h-36 items-center justify-center rounded-lg border border-white/[0.06] bg-[#0b0c10] text-xs font-mono text-zinc-500">
+      <div className="flex h-36 items-center justify-center border-y border-dashed border-[#d5d1c7]/[0.1] font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
         No rated contests recorded yet
       </div>
     );
   }
 
   const width = 420;
-  const height = 152;
+  const height = 148;
   const padX = 28;
-  const padY = 18;
+  const padY = 16;
 
   const ratings = history.map((h) => h.newRating);
   const rawMin = Math.min(...ratings);
@@ -46,7 +49,15 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
     item,
   }));
 
-  const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(" ");
+  const linePath =
+    points.length > 1
+      ? `M ${points[0].x} ${points[0].y} ` +
+        points
+          .slice(1)
+          .map((p) => `L ${p.x} ${p.y}`)
+          .join(" ")
+      : "";
+
   const areaPath =
     points.length > 1
       ? `M ${points[0].x} ${height - padY} ` +
@@ -54,12 +65,11 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
         ` L ${points[points.length - 1].x} ${height - padY} Z`
       : "";
 
-  // Subtle CF tier threshold lines
   const tiers = [
-    { val: 1200, label: "1200", color: "rgba(52, 211, 153, 0.25)" },
-    { val: 1400, label: "1400", color: "rgba(34, 211, 238, 0.25)" },
-    { val: 1600, label: "1600", color: "rgba(96, 165, 250, 0.25)" },
-    { val: 1900, label: "1900", color: "rgba(192, 132, 252, 0.25)" },
+    { val: 1200, label: "1200", color: "rgba(213, 209, 199, 0.14)" },
+    { val: 1400, label: "1400", color: "rgba(213, 209, 199, 0.14)" },
+    { val: 1600, label: "1600", color: "rgba(213, 209, 199, 0.14)" },
+    { val: 1900, label: "1900", color: "rgba(255, 217, 0, 0.22)" },
   ].filter((t) => t.val > minVal && t.val < maxVal);
 
   const activePoint =
@@ -67,26 +77,25 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
   const delta = activePoint.item.newRating - activePoint.item.oldRating;
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-        <span className="truncate text-zinc-400" title={activePoint.item.contestName}>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+        <span
+          className="truncate text-[#7e7a72]"
+          title={activePoint.item.contestName}
+        >
           {activePoint.item.contestName}
         </span>
-        <span className="shrink-0 flex items-center gap-1.5 tabular-nums">
-          <span className="font-semibold text-zinc-100">
+        <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
+          <span className="font-semibold text-[#fffaeb]">
             {activePoint.item.newRating}
           </span>
-          <span
-            className={
-              delta >= 0 ? "text-emerald-400" : "text-red-400"
-            }
-          >
+          <span className={delta >= 0 ? "text-emerald-400" : "text-red-400"}>
             ({delta >= 0 ? `+${delta}` : delta})
           </span>
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-lg border border-white/[0.06] bg-[#0b0c10] p-2">
+      <div className="relative overflow-hidden bg-[#0b0b0a] py-2">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-36 w-full overflow-visible"
@@ -95,12 +104,11 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
         >
           <defs>
             <linearGradient id="cfAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={accentHex} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={accentHex} stopOpacity="0" />
+              <stop offset="0%" stopColor="#ffd900" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#ffd900" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Horizontal tier reference lines */}
           {tiers.map((tier) => {
             const y = getY(tier.val);
             return (
@@ -117,7 +125,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
                 <text
                   x={4}
                   y={y + 3}
-                  fill="#71717a"
+                  fill="#4c4a44"
                   fontSize="9"
                   fontFamily="var(--font-mono)"
                 >
@@ -127,50 +135,76 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
             );
           })}
 
-          {/* Baseline */}
           <line
             x1={padX}
             x2={width - padX}
             y1={height - padY}
             y2={height - padY}
-            stroke="rgba(255,255,255,0.06)"
+            stroke="rgba(213,209,199,0.08)"
             strokeWidth="1"
           />
 
-          {/* Area fill */}
-          {areaPath && <path d={areaPath} fill="url(#cfAreaGrad)" />}
+          {/* Vertical tracking crosshair on active contest */}
+          <line
+            x1={activePoint.x}
+            x2={activePoint.x}
+            y1={padY}
+            y2={height - padY}
+            stroke="rgba(255, 217, 0, 0.25)"
+            strokeDasharray="2 3"
+            strokeWidth="1"
+          />
 
-          {/* Rating line */}
-          {points.length > 1 && (
-            <polyline
-              fill="none"
-              stroke={accentHex}
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              points={polylinePoints}
+          {areaPath && (
+            <motion.path
+              d={areaPath}
+              fill="url(#cfAreaGrad)"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
             />
           )}
 
-          {/* Contest nodes */}
+          {linePath && (
+            <motion.path
+              d={linePath}
+              fill="none"
+              stroke="#ffd900"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            />
+          )}
+
           {points.map((pt, i) => {
             const isActive =
-              hoveredIdx === i || (hoveredIdx === null && i === points.length - 1);
+              hoveredIdx === i ||
+              (hoveredIdx === null && i === points.length - 1);
+            const normalizedPitch =
+              0.85 + ((pt.item.newRating - minVal) / range) * 0.55;
             return (
               <g
                 key={pt.item.contestId}
-                onMouseEnter={() => setHoveredIdx(i)}
+                onMouseEnter={() => {
+                  setHoveredIdx(i);
+                  playHover(normalizedPitch);
+                }}
                 onMouseLeave={() => setHoveredIdx(null)}
                 className="cursor-pointer"
               >
-                <circle cx={pt.x} cy={pt.y} r="10" fill="transparent" />
+                <circle cx={pt.x} cy={pt.y} r="12" fill="transparent" />
                 <circle
                   cx={pt.x}
                   cy={pt.y}
-                  r={isActive ? 4.5 : 3}
-                  fill="#0b0c10"
-                  stroke={isActive ? "#fafafa" : accentHex}
-                  strokeWidth="2"
+                  r={isActive ? 4.5 : 2.75}
+                  fill="#070707"
+                  stroke={isActive ? "#ffd900" : accentHex}
+                  strokeWidth="1.75"
                 />
               </g>
             );

@@ -1,18 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send,
   CheckCircle2,
   AlertCircle,
   Loader2,
-  ArrowUpRight,
+  Copy,
+  Check,
+  Mail,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { SOCIAL_LINKS } from "@/lib/constants";
-import { SocialIcon } from "./SocialIcon";
+import { SITE_CONFIG } from "@/data/portfolio";
 import { MaskedLine, RevealOnScroll } from "./ScrollReveal";
+import { ScrambleText } from "./ScrambleText";
+import { ActionBar } from "./ActionBar";
+import { useSound } from "./SoundProvider";
 
 interface FormState {
   name: string;
@@ -26,7 +30,28 @@ interface FormErrors {
   message?: string;
 }
 
+const TOPICS = [
+  { id: "internship", label: "Internship" },
+  { id: "collab", label: "Project Collab" },
+  { id: "cp", label: "CP / Algorithms" },
+  { id: "talk", label: "Tech & Content" },
+] as const;
+
+const TIMELINES = [
+  { id: "immediate", label: "Immediate" },
+  { id: "month", label: "This Month" },
+  { id: "next-term", label: "Upcoming Term" },
+  { id: "exploring", label: "Just Exploring" },
+] as const;
+
 export function ContactSection() {
+  const [selectedTopic, setSelectedTopic] = useState<string>(TOPICS[0].label);
+  const [selectedTimeline, setSelectedTimeline] = useState<string>(
+    TIMELINES[0].label,
+  );
+  const [copied, setCopied] = useState(false);
+  const { playHover, playClick, playSuccess } = useSound();
+
   const [formState, setFormState] = useState<FormState>({
     name: "",
     email: "",
@@ -40,6 +65,48 @@ export function ContactSection() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const mailtoDraft = useMemo(() => {
+    const subject = `[${selectedTopic}] — Inquiry (${selectedTimeline})`;
+    const bodyLines = [
+      "Hi Dhairya,",
+      "",
+      `I'm reaching out regarding: ${selectedTopic}`,
+      `Target timeline: ${selectedTimeline}`,
+      "",
+      formState.message.trim()
+        ? formState.message.trim()
+        : "Here is a quick overview of what I have in mind:",
+      "",
+      formState.name.trim() ? `Best,\n${formState.name.trim()}` : "Best,",
+    ];
+    const body = bodyLines.join("\n");
+    return {
+      subject,
+      href: `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    };
+  }, [selectedTopic, selectedTimeline, formState.message, formState.name]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_CONFIG.email);
+      playSuccess();
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = SITE_CONFIG.email;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      playSuccess();
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    }
+  };
 
   const validate = (values: FormState): FormErrors => {
     const errors: FormErrors = {};
@@ -68,23 +135,25 @@ export function ContactSection() {
 
     setSubmitting(true);
     try {
+      const contextualMessage = `[${selectedTopic} · ${selectedTimeline}]\n\n${formState.message.trim()}`;
       const { error } = await supabase.from("contacts").insert([
         {
           name: formState.name.trim(),
           email: formState.email.trim(),
-          message: formState.message.trim(),
+          message: contextualMessage,
         },
       ]);
 
       if (error) throw error;
 
+      playSuccess();
       setSubmitted(true);
       setFormState({ name: "", email: "", message: "" });
       setTouched({ name: false, email: false, message: false });
     } catch (err) {
       console.error("Failed to send message:", err);
       setSubmitError(
-        "Something went wrong while sending your message. Please try again or reach out on LinkedIn.",
+        "Something went wrong while sending your message. Try the pre-filled email draft or reach out on LinkedIn.",
       );
     } finally {
       setSubmitting(false);
@@ -94,242 +163,344 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-white/[0.07] py-20 pb-24 sm:py-28 lg:py-32"
+      className="scroll-mt-20 border-t border-dashed border-[#d5d1c7]/[0.12] py-24 pb-28 sm:py-32 lg:py-40"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
-          {/* Left: Monumental Editorial Closing */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-4">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">
-                05 / Contact
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        {/* Monumental Opening Statement */}
+        <div className="mb-16 max-w-3xl space-y-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
+            <ScrambleText text="05 / Get In Touch" duration={500} />
+          </p>
+          <MaskedLine>
+            <h2 className="text-4xl font-semibold leading-[0.98] tracking-[-0.04em] text-[#fffaeb] sm:text-6xl">
+              Let&apos;s build something{" "}
+              <span className="font-serif italic font-normal tracking-normal text-[#ffd900]">
+                remarkable.
+              </span>
+            </h2>
+          </MaskedLine>
+          <RevealOnScroll delay={0.08}>
+            <p className="max-w-[50ch] pt-1 text-sm leading-relaxed text-[#7e7a72] sm:text-base">
+              Pick a topic and timeline to pre-fill an email draft, copy my
+              address in one click, or dispatch a direct note below.
+            </p>
+          </RevealOnScroll>
+        </div>
+
+        {/* Unboxed Asymmetric Two-Column Architectural Split */}
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-16">
+          {/* Left: Flat Selection Chips + Mailto & Copy Action Bars */}
+          <div className="space-y-10 lg:col-span-5">
+            {/* Topic Selector */}
+            <div className="space-y-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#7e7a72]">
+                01 / What are we making
               </p>
-              <MaskedLine>
-                <h2 className="text-4xl font-medium leading-[1.06] tracking-tight text-[#f4f4f0] sm:text-5xl">
-                  Let&apos;s build something{" "}
-                  <span className="font-serif italic font-normal text-zinc-300">
-                    remarkable.
-                  </span>
-                </h2>
-              </MaskedLine>
-              <RevealOnScroll delay={0.1}>
-                <p className="text-sm leading-relaxed text-zinc-400">
-                  Whether it&apos;s an internship, a project collaboration,
-                  competitive programming, or a conversation about tech and
-                  content — feel free to reach out.
-                </p>
-              </RevealOnScroll>
+              <div
+                role="group"
+                aria-label="Select conversation topic"
+                className="flex flex-wrap gap-2"
+              >
+                {TOPICS.map((topic, idx) => {
+                  const active = selectedTopic === topic.label;
+                  return (
+                    <motion.button
+                      key={topic.id}
+                      type="button"
+                      whileTap={{ scale: 0.96 }}
+                      onMouseEnter={() => playHover(0.96 + idx * 0.05)}
+                      onClick={() => {
+                        playClick(1.0 + idx * 0.06);
+                        setSelectedTopic(topic.label);
+                      }}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#ffd900] font-semibold text-[#070707]"
+                          : "bg-[#151411] text-[#8f8b82] hover:bg-[#1e1c16] hover:text-[#fffaeb]"
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          className="h-1.5 w-1.5 bg-[#070707]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{topic.label}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-2">
-              {SOCIAL_LINKS.map((soc) => (
-                <a
-                  key={soc.id}
-                  href={soc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#101216]/80 px-3.5 py-3 text-xs transition-colors hover:border-white/[0.2] hover:bg-white/[0.04]"
+            {/* Timeline Selector */}
+            <div className="space-y-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#7e7a72]">
+                02 / When
+              </p>
+              <div
+                role="group"
+                aria-label="Select target timeline"
+                className="flex flex-wrap gap-2"
+              >
+                {TIMELINES.map((tl, idx) => {
+                  const active = selectedTimeline === tl.label;
+                  return (
+                    <motion.button
+                      key={tl.id}
+                      type="button"
+                      whileTap={{ scale: 0.96 }}
+                      onMouseEnter={() => playHover(1.02 + idx * 0.05)}
+                      onClick={() => {
+                        playClick(1.08 + idx * 0.06);
+                        setSelectedTimeline(tl.label);
+                      }}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#ffd900] font-semibold text-[#070707]"
+                          : "bg-[#151411] text-[#8f8b82] hover:bg-[#1e1c16] hover:text-[#fffaeb]"
+                      }`}
+                    >
+                      <span>{tl.label}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Live Subject Preview & Two Razor-Sharp Left-Bordered Action Bars */}
+            <div className="space-y-4 border-t border-dashed border-[#d5d1c7]/[0.14] pt-7">
+              <p className="font-mono text-[11px] text-[#7e7a72]">
+                <span className="uppercase tracking-[0.18em] text-[#4c4a44]">
+                  Subj:{" "}
+                </span>
+                <ScrambleText
+                  key={mailtoDraft.subject}
+                  text={mailtoDraft.subject}
+                  duration={320}
+                  className="text-[#d5d1c7]"
+                />
+              </p>
+
+              <div className="flex flex-col gap-3">
+                <ActionBar
+                  href={mailtoDraft.href}
+                  variant="primary"
+                  arrow="up-right"
+                  icon={<Mail className="h-3.5 w-3.5" aria-hidden="true" />}
+                  className="w-full"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <SocialIcon
-                      id={soc.id}
-                      size={14}
-                      className="text-zinc-500 transition-colors group-hover:text-zinc-100 shrink-0"
-                    />
-                    <span className="truncate font-medium text-zinc-200 group-hover:text-white">
-                      {soc.name}
-                    </span>
-                  </div>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 text-zinc-600 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-200 shrink-0"
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
+                  Write Me
+                </ActionBar>
+
+                <ActionBar
+                  onClick={handleCopyEmail}
+                  arrow="none"
+                  icon={
+                    copied ? (
+                      <Check
+                        className="h-3.5 w-3.5 text-emerald-500"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )
+                  }
+                  meta={copied ? "COPIED" : "COPY"}
+                  className="w-full"
+                >
+                  {copied ? "Address Copied" : SITE_CONFIG.email}
+                </ActionBar>
+              </div>
             </div>
           </div>
 
-          {/* Right: Clean Studio Composer */}
-          <div className="lg:col-span-7">
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#101216]/90 p-6 sm:p-8">
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="contact-name"
-                      className="block font-mono text-xs text-zinc-400"
-                    >
-                      Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      required
-                      value={formState.name}
-                      onChange={(e) =>
-                        setFormState({ ...formState, name: e.target.value })
-                      }
-                      onBlur={() => setTouched((t) => ({ ...t, name: true }))}
-                      aria-invalid={touched.name && !!errors.name}
-                      aria-describedby={
-                        touched.name && errors.name
-                          ? "contact-name-error"
-                          : undefined
-                      }
-                      placeholder="Your name"
-                      className="field-input h-11 w-full rounded-xl border border-white/[0.09] bg-[#07080a] px-4 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-white/30 focus:outline-none"
-                    />
-                    {touched.name && errors.name && (
-                      <p
-                        id="contact-name-error"
-                        className="text-xs text-red-400"
-                      >
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
+          {/* Right: Minimalist Unboxed Underline Direct Composer */}
+          <div className="relative lg:col-span-7 lg:border-l lg:border-dashed lg:border-[#d5d1c7]/[0.12] lg:pl-14">
+            <div className="mb-8 flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.22em]">
+              <span className="text-[#7e7a72]">Direct Dispatch</span>
+              <span className="text-[#4c4a44]">
+                {selectedTopic} / {selectedTimeline}
+              </span>
+            </div>
 
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="contact-email"
-                      className="block font-mono text-xs text-zinc-400"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={formState.email}
-                      onChange={(e) =>
-                        setFormState({ ...formState, email: e.target.value })
-                      }
-                      onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                      aria-invalid={touched.email && !!errors.email}
-                      aria-describedby={
-                        touched.email && errors.email
-                          ? "contact-email-error"
-                          : undefined
-                      }
-                      placeholder="you@example.com"
-                      className="field-input h-11 w-full rounded-xl border border-white/[0.09] bg-[#07080a] px-4 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-white/30 focus:outline-none"
-                    />
-                    {touched.email && errors.email && (
-                      <p
-                        id="contact-email-error"
-                        className="text-xs text-red-400"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-8">
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                <div className="space-y-2">
                   <label
-                    htmlFor="contact-message"
-                    className="block font-mono text-xs text-zinc-400"
+                    htmlFor="contact-name"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]"
                   >
-                    Message
+                    Name
                   </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={5}
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
                     required
-                    value={formState.message}
+                    value={formState.name}
                     onChange={(e) =>
-                      setFormState({ ...formState, message: e.target.value })
+                      setFormState({ ...formState, name: e.target.value })
                     }
-                    onBlur={() => setTouched((t) => ({ ...t, message: true }))}
-                    aria-invalid={touched.message && !!errors.message}
+                    onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                    aria-invalid={touched.name && !!errors.name}
                     aria-describedby={
-                      touched.message && errors.message
-                        ? "contact-message-error"
+                      touched.name && errors.name
+                        ? "contact-name-error"
                         : undefined
                     }
-                    placeholder="Tell me about your idea, opportunity, or just say hello..."
-                    className="field-input w-full resize-none rounded-xl border border-white/[0.09] bg-[#07080a] p-4 text-sm text-zinc-100 placeholder:text-zinc-600 transition-colors focus:border-white/30 focus:outline-none"
+                    placeholder="Your name"
+                    className="field-input h-11 w-full border-b border-[#d5d1c7]/[0.18] bg-transparent px-0 text-sm text-[#fffaeb] placeholder:text-[#4c4a44] transition-colors focus:border-[#fffaeb] focus:outline-none"
                   />
-                  {touched.message && errors.message && (
+                  {touched.name && errors.name && (
                     <p
-                      id="contact-message-error"
-                      className="text-xs text-red-400"
+                      id="contact-name-error"
+                      className="font-mono text-[11px] text-red-400"
                     >
-                      {errors.message}
+                      {errors.name}
                     </p>
                   )}
                 </div>
 
-                {submitError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-300"
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]"
                   >
-                    <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{submitError}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f4f4f0] px-8 text-sm font-medium text-[#07080a] transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:w-auto"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2
-                          className="h-4 w-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                        <span>Sending...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Send Message</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              <AnimatePresence>
-                {submitted && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 flex flex-col items-center justify-center bg-[#101216]/96 p-6 text-center backdrop-blur-md"
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
-                      <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-4 font-serif italic text-2xl text-[#f4f4f0]">
-                      Message received.
-                    </h3>
-                    <p className="mt-1.5 max-w-xs text-sm text-zinc-400">
-                      Thanks for writing in — I&apos;ll reply soon.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setSubmitted(false)}
-                      className="mt-6 rounded-full border border-white/[0.14] bg-white/[0.04] px-5 py-2 font-mono text-xs text-zinc-200 transition-colors hover:bg-white/[0.08] cursor-pointer"
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={formState.email}
+                    onChange={(e) =>
+                      setFormState({ ...formState, email: e.target.value })
+                    }
+                    onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                    aria-invalid={touched.email && !!errors.email}
+                    aria-describedby={
+                      touched.email && errors.email
+                        ? "contact-email-error"
+                        : undefined
+                    }
+                    placeholder="you@example.com"
+                    className="field-input h-11 w-full border-b border-[#d5d1c7]/[0.18] bg-transparent px-0 text-sm text-[#fffaeb] placeholder:text-[#4c4a44] transition-colors focus:border-[#fffaeb] focus:outline-none"
+                  />
+                  {touched.email && errors.email && (
+                    <p
+                      id="contact-email-error"
+                      className="font-mono text-[11px] text-red-400"
                     >
-                      Send another
-                    </button>
-                  </motion.div>
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  required
+                  value={formState.message}
+                  onChange={(e) =>
+                    setFormState({ ...formState, message: e.target.value })
+                  }
+                  onBlur={() => setTouched((t) => ({ ...t, message: true }))}
+                  aria-invalid={touched.message && !!errors.message}
+                  aria-describedby={
+                    touched.message && errors.message
+                      ? "contact-message-error"
+                      : undefined
+                  }
+                  placeholder={`Tell me about your ${selectedTopic.toLowerCase()} idea, opportunity, or just say hello...`}
+                  className="field-input w-full resize-none border-b border-[#d5d1c7]/[0.18] bg-transparent py-2 text-sm text-[#fffaeb] placeholder:text-[#4c4a44] transition-colors focus:border-[#fffaeb] focus:outline-none"
+                />
+                {touched.message && errors.message && (
+                  <p
+                    id="contact-message-error"
+                    className="font-mono text-[11px] text-red-400"
+                  >
+                    {errors.message}
+                  </p>
                 )}
-              </AnimatePresence>
-            </div>
+              </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 border-l-2 border-red-400 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end pt-2">
+                <ActionBar
+                  type="submit"
+                  disabled={submitting}
+                  arrow="right"
+                  icon={
+                    submitting ? (
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    )
+                  }
+                  className="w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[210px]"
+                >
+                  {submitting ? "Sending..." : "Send Dispatch"}
+                </ActionBar>
+              </div>
+            </form>
+
+            <AnimatePresence>
+              {submitted && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 flex flex-col items-center justify-center bg-[#070707]/96 p-6 text-center backdrop-blur-md"
+                >
+                  <CheckCircle2
+                    className="h-6 w-6 text-[#ffd900]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="mt-4 font-serif italic text-3xl text-[#fffaeb]">
+                    Message received.
+                  </h3>
+                  <p className="mt-2 max-w-xs text-sm text-[#7e7a72]">
+                    Thanks for writing in — I&apos;ll reply soon.
+                  </p>
+                  <ActionBar
+                    onClick={() => setSubmitted(false)}
+                    arrow="right"
+                    className="mt-7"
+                  >
+                    Send another
+                  </ActionBar>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

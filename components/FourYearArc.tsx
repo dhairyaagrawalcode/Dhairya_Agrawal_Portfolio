@@ -3,6 +3,8 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { FOUR_YEAR_ROADMAP, SITE_CONFIG } from "@/data/portfolio";
+import { ScrambleText } from "./ScrambleText";
+import { useSound } from "./SoundProvider";
 
 function ScrollWord({
   word,
@@ -19,8 +21,8 @@ function ScrollWord({
   return (
     <motion.span
       style={{ opacity }}
-      className={`mr-[0.26em] inline-block ${
-        italic ? "font-serif italic text-zinc-200" : "text-[#f4f4f0]"
+      className={`mr-[0.25em] inline-block ${
+        italic ? "font-serif italic text-[#ffd900]" : "text-[#eae6dc]"
       }`}
     >
       {word}
@@ -30,12 +32,13 @@ function ScrollWord({
 
 export function FourYearArc() {
   const containerRef = useRef<HTMLElement | null>(null);
+  const { playHover } = useSound();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 82%", "end 52%"],
   });
 
-  const lineScale = useTransform(scrollYProgress, [0.15, 0.95], [0.05, 1]);
+  const lineScale = useTransform(scrollYProgress, [0.1, 0.92], [0.02, 1]);
 
   const [leadPart = "", italicPart = ""] = SITE_CONFIG.statement.split("—");
   const leadWords = `${leadPart.trim()} —`.split(/\s+/);
@@ -49,23 +52,25 @@ export function FourYearArc() {
     <section
       id="chronicle"
       ref={containerRef}
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36"
+      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32 lg:py-40"
     >
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4 space-y-3 lg:sticky lg:top-28 lg:self-start">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">
-            01 / The 4-Year Arc
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
+        <div className="space-y-3 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
+            <ScrambleText text="01 / The 4-Year Arc" duration={520} />
           </p>
-          <p className="font-mono text-xs text-zinc-400">
-            {SITE_CONFIG.college} · {SITE_CONFIG.graduationWindow}
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#4c4a44] tabular-nums">
+            {SITE_CONFIG.college}
+            <br />
+            {SITE_CONFIG.graduationWindow}
           </p>
         </div>
 
-        <div className="lg:col-span-8 space-y-14">
+        <div className="space-y-16 lg:col-span-8">
           {/* Word-by-word scroll-scrubbed editorial manifesto */}
-          <h2 className="text-2xl font-normal leading-[1.32] tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.24]">
+          <h2 className="text-2xl font-normal leading-[1.3] tracking-[-0.02em] sm:text-4xl lg:text-[42px] lg:leading-[1.22]">
             {allWords.map((item, i) => {
-              const start = (i / allWords.length) * 0.58;
+              const start = (i / allWords.length) * 0.56;
               const end = start + 0.14;
               return (
                 <ScrollWord
@@ -79,52 +84,71 @@ export function FourYearArc() {
             })}
           </h2>
 
-          {/* Scroll-driven progress bar + 4-Year College Chapters */}
-          <div className="space-y-6">
-            <div className="relative h-px w-full bg-white/[0.08]">
+          {/* Unboxed Dashed-Rule Chapter Ledger with scroll-driven hairline */}
+          <div className="space-y-2">
+            <div className="relative mb-6 h-px w-full bg-[#d5d1c7]/[0.1]">
               <motion.div
                 style={{ scaleX: lineScale, transformOrigin: "left" }}
-                className="absolute inset-0 bg-gradient-to-r from-amber-400 via-blue-400 to-[#f4f4f0]"
+                className="absolute inset-0 bg-gradient-to-r from-[#ffd900] to-[#fffaeb]"
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="divide-y divide-dashed divide-[#d5d1c7]/[0.12] border-b border-dashed border-[#d5d1c7]/[0.12]">
               {FOUR_YEAR_ROADMAP.map((chapter, idx) => (
                 <motion.div
                   key={chapter.year}
-                  initial={{ opacity: 0, y: 28 }}
+                  initial={{ opacity: 0.22, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  viewport={{ once: true, amount: 0.35 }}
                   transition={{
-                    duration: 0.55,
-                    delay: idx * 0.08,
+                    duration: 0.5,
+                    delay: idx * 0.06,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className={`rounded-xl border p-5 transition-colors ${
+                  onMouseEnter={() => playHover(0.95 + idx * 0.06)}
+                  whileHover={{ x: 6 }}
+                  className={`grid grid-cols-1 gap-2 py-5 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6 ${
                     chapter.status === "active"
-                      ? "border-white/[0.18] bg-[#12151c]"
-                      : "border-white/[0.07] bg-[#0c0e12]/70 hover:border-white/[0.14]"
+                      ? "bg-[#ffd900]/[0.05] px-3 -mx-3 border-l-2 border-l-[#ffd900]"
+                      : "hover:bg-[#ffd900]/[0.025] hover:px-3 hover:-mx-3"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                    <span className="text-zinc-400 tabular-nums">
+                  <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] sm:col-span-3">
+                    {chapter.status === "active" ? (
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 bg-[#ffd900]"
+                        aria-label="Current chapter"
+                      />
+                    ) : (
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 bg-[#4c4a44]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={`tabular-nums ${
+                        chapter.status === "active"
+                          ? "text-[#fffaeb]"
+                          : "text-[#7e7a72]"
+                      }`}
+                    >
                       {chapter.year}
                     </span>
-                    {chapter.status === "active" ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        Current
-                      </span>
-                    ) : (
-                      <span className="text-[10px] uppercase tracking-wider text-zinc-600">
-                        Planned
-                      </span>
-                    )}
                   </div>
-                  <h3 className="mt-3 text-sm font-semibold text-zinc-100">
-                    {chapter.label}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+
+                  <div className="sm:col-span-4">
+                    <h3
+                      className={`text-sm font-medium tracking-tight ${
+                        chapter.status === "active"
+                          ? "text-[#fffaeb]"
+                          : "text-[#d5d1c7]"
+                      }`}
+                    >
+                      {chapter.label}
+                    </h3>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[#7e7a72] sm:col-span-5">
                     {chapter.focus}
                   </p>
                 </motion.div>

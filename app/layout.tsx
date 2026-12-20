@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080a",
+  themeColor: "#070707",
   colorScheme: "dark",
 };
 
@@ -48,7 +48,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[#07080a] text-[#f4f4f0] font-sans selection:bg-white/20 selection:text-white flex flex-col overflow-x-hidden">
+      <body className="min-h-full bg-[#070707] text-[#d5d1c7] font-sans selection:bg-[#ffd900] selection:text-[#070707] flex flex-col overflow-x-hidden">
         {children}
         <Analytics />
         <SpeedInsights />

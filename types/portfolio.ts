@@ -39,6 +39,9 @@ export interface ProjectItem {
   description: string;
   git_url: string;
   tech: string[];
+  category?: string;
+  live_url?: string;
+  year?: string;
 }
 
 export interface CFRatingPoint {

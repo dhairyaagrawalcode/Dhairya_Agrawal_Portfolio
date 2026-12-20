@@ -17,6 +17,7 @@ import type {
 
 export const SITE_CONFIG = {
   handle: "dhairyaagrawalcode",
+  email: "dhairyaagrawalcode@gmail.com",
   location: "India · IST",
   degree: "B.Tech in Computer Science & AI",
   college: "Newton School of Technology",

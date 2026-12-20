@@ -7,6 +7,8 @@ interface NodePoint {
   y: number;
   vx: number;
   vy: number;
+  baseVx: number;
+  baseVy: number;
   radius: number;
 }
 
@@ -29,7 +31,11 @@ export function AmbientCanvas() {
     let height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const pointer = { x: -9999, y: -9999 };
+    const pointer = { x: -9999, y: -9999, down: false };
+    let pulseRadius = 0;
+    let pulseAlpha = 0;
+    let pulseX = 0;
+    let pulseY = 0;
 
     const resize = () => {
       width = window.innerWidth;
@@ -43,21 +49,58 @@ export function AmbientCanvas() {
 
     resize();
 
-    const nodeCount = Math.min(46, Math.max(22, Math.floor(width / 34)));
-    const nodes: NodePoint[] = Array.from({ length: nodeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: (Math.random() - 0.5) * 0.28,
-      radius: Math.random() * 1.4 + 0.8,
-    }));
+    const nodeCount = Math.min(54, Math.max(26, Math.floor(width / 30)));
+    const nodes: NodePoint[] = Array.from({ length: nodeCount }, () => {
+      const bvx = (Math.random() - 0.5) * 0.32;
+      const bvy = (Math.random() - 0.5) * 0.32;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: bvx,
+        vy: bvy,
+        baseVx: bvx,
+        baseVy: bvy,
+        radius: Math.random() * 1.4 + 0.7,
+      };
+    });
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
+      // Draw expanding release ripple ring
+      if (pulseAlpha > 0.01) {
+        pulseRadius += 9;
+        pulseAlpha *= 0.91;
+        ctx.strokeStyle = `rgba(255, 217, 0, ${pulseAlpha})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(pulseX, pulseY, pulseRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!prefersReducedMotion) {
+          const dxP = pointer.x - n.x;
+          const dyP = pointer.y - n.y;
+          const pDist = Math.hypot(dxP, dyP);
+
+          if (pointer.down && pDist < 340 && pDist > 6) {
+            // Pull particles smoothly toward pointer while holding
+            const force = (1 - pDist / 340) * 0.48;
+            n.vx += (dxP / pDist) * force;
+            n.vy += (dyP / pDist) * force;
+          } else if (pDist < 140 && pDist > 1) {
+            // Subtle magnetic drift on hover
+            const force = (1 - pDist / 140) * 0.04;
+            n.vx += (dxP / pDist) * force;
+            n.vy += (dyP / pDist) * force;
+          }
+
+          // Ease velocity gently back to calm ambient drift
+          n.vx = n.vx * 0.94 + n.baseVx * 0.06;
+          n.vy = n.vy * 0.94 + n.baseVy * 0.06;
+
           n.x += n.vx;
           n.y += n.vy;
 
@@ -67,16 +110,16 @@ export function AmbientCanvas() {
           if (n.y > height + 20) n.y = -20;
         }
 
-        // Connect nearby graph nodes
+        // Connect nearby nodes
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
           const dx = n.x - m.x;
           const dy = n.y - m.y;
           const dist = Math.hypot(dx, dy);
           if (dist < 145) {
-            const alpha = (1 - dist / 145) * 0.085;
-            ctx.strokeStyle = `rgba(148, 163, 184, ${alpha})`;
-            ctx.lineWidth = 0.8;
+            const alpha = (1 - dist / 145) * 0.075;
+            ctx.strokeStyle = `rgba(213, 209, 199, ${alpha})`;
+            ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
@@ -84,12 +127,13 @@ export function AmbientCanvas() {
           }
         }
 
-        // Subtle pointer proximity highlight
+        // Luminous pointer filaments
         const pDist = Math.hypot(n.x - pointer.x, n.y - pointer.y);
-        if (pDist < 170) {
-          const alpha = (1 - pDist / 170) * 0.22;
-          ctx.strokeStyle = `rgba(96, 165, 250, ${alpha})`;
-          ctx.lineWidth = 0.9;
+        const maxReach = pointer.down ? 290 : 175;
+        if (pDist < maxReach) {
+          const alpha = (1 - pDist / maxReach) * (pointer.down ? 0.48 : 0.24);
+          ctx.strokeStyle = `rgba(255, 217, 0, ${alpha})`;
+          ctx.lineWidth = pointer.down ? 1.05 : 0.85;
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(pointer.x, pointer.y);
@@ -97,9 +141,13 @@ export function AmbientCanvas() {
         }
 
         ctx.fillStyle =
-          pDist < 170 ? "rgba(147, 197, 253, 0.55)" : "rgba(228, 228, 231, 0.22)";
+          pDist < maxReach
+            ? pointer.down
+              ? "rgba(255, 217, 0, 0.85)"
+              : "rgba(255, 217, 0, 0.58)"
+            : "rgba(213, 209, 199, 0.22)";
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, pointer.down && pDist < maxReach ? n.radius * 1.35 : n.radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -108,27 +156,62 @@ export function AmbientCanvas() {
       }
     };
 
-    const onMouseMove = (e: MouseEvent) => {
+    const onPointerMove = (e: PointerEvent) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      // Only activate gravity pull on non-interactive canvas background or hero area
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("a, button, input, textarea, dialog")) return;
+      pointer.down = true;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    };
+
+    const onPointerUp = () => {
+      if (pointer.down) {
+        // Radial kinetic burst on release
+        pulseX = pointer.x;
+        pulseY = pointer.y;
+        pulseRadius = 12;
+        pulseAlpha = 0.45;
+        for (const n of nodes) {
+          const dx = n.x - pointer.x;
+          const dy = n.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 260 && dist > 1) {
+            const burst = (1 - dist / 260) * 5.2;
+            n.vx += (dx / dist) * burst;
+            n.vy += (dy / dist) * burst;
+          }
+        }
+      }
+      pointer.down = false;
     };
 
     const onMouseLeave = () => {
       pointer.x = -9999;
       pointer.y = -9999;
+      pointer.down = false;
     };
 
     window.addEventListener("resize", resize);
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
-    window.addEventListener("mouseleave", onMouseLeave);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
 
     drawFrame();
 
     return () => {
       window.cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("mouseleave", onMouseLeave);
     };
   }, []);
 
@@ -136,7 +219,7 @@ export function AmbientCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-75"
+      className="pointer-events-none fixed inset-0 z-0 opacity-80"
     />
   );
 }

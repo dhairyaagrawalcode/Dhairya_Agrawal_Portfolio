@@ -1,6 +1,5 @@
 import React from "react";
 import { SOCIAL_LINKS } from "@/lib/constants";
-import { SocialIcon } from "./SocialIcon";
 
 interface FooterProps {
   name: string;
@@ -8,23 +7,26 @@ interface FooterProps {
 
 export function Footer({ name }: FooterProps) {
   return (
-    <footer className="border-t border-white/[0.07] bg-[#07080a] py-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 sm:flex-row sm:px-8">
-        <p className="text-xs text-zinc-500">
-          &copy; {new Date().getFullYear()} {name}. All rights reserved.
-        </p>
+    <footer className="border-t border-dashed border-[#d5d1c7]/[0.12] bg-[#070707] py-12 pb-24">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
+        <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] tabular-nums">
+          <span>
+            &copy; {new Date().getFullYear()} {name}
+          </span>
+          <span className="text-[#4c4a44]">/</span>
+          <span className="text-[#4c4a44]">NST · 2026–2030</span>
+        </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.2em]">
           {SOCIAL_LINKS.map((soc) => (
             <a
               key={soc.id}
               href={soc.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={soc.name}
-              className="text-zinc-500 transition-colors hover:text-zinc-200"
+              className="text-[#7e7a72] transition-colors hover:text-[#fffaeb]"
             >
-              <SocialIcon id={soc.id} size={15} />
+              {soc.name}
             </a>
           ))}
         </div>

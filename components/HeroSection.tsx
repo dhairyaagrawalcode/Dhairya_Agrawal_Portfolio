@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Mail } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { SITE_CONFIG } from "@/data/portfolio";
-import { SocialIcon } from "./SocialIcon";
+import { ActionBar } from "./ActionBar";
+import { ScrambleText } from "./ScrambleText";
+import { useSound } from "./SoundProvider";
 import type { CodeforcesData, Profile } from "@/types/portfolio";
 
 interface HeroSectionProps {
@@ -17,18 +19,35 @@ interface HeroSectionProps {
 export function HeroSection({ profile, codeforces }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [istTime, setIstTime] = useState<string>("");
+  const [holdingField, setHoldingField] = useState(false);
+  const [calloutIdx, setCalloutIdx] = useState(0);
+  const { playHover, playClick, startBreathe, stopBreathe } = useSound();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
 
-  // Kinetic split-scroll motion on the display headline + subtle portrait lift
-  const lineOneX = useTransform(scrollYProgress, [0, 1], [0, -48]);
-  const lineTwoX = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.18]);
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
+  const lineOneX = useTransform(scrollYProgress, [0, 1], [0, -44]);
+  const lineTwoX = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.14]);
+
+  const callouts = useMemo(
+    () => [
+      `// LIVE TELEMETRY · CF ${codeforces.rating ?? "ACTIVE"}`,
+      "// NEXT.JS · TYPESCRIPT · SYSTEMS",
+      `// ${SITE_CONFIG.college.toUpperCase()}`,
+      "// ALGORITHMS · DATA STRUCTURES · WEB",
+    ],
+    [codeforces.rating],
+  );
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCalloutIdx((prev) => (prev + 1) % callouts.length);
+    }, 3400);
+    return () => clearInterval(id);
+  }, [callouts.length]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -49,6 +68,29 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    const handlePointerUp = () => {
+      if (holdingField) {
+        setHoldingField(false);
+        stopBreathe();
+        playClick(1.25);
+      }
+    };
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [holdingField, stopBreathe, playClick]);
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, input, textarea")) return;
+    setHoldingField(true);
+    startBreathe();
+  };
+
   const name = profile?.name || "Dhairya Agrawal";
   const bio =
     profile?.bio ||
@@ -61,154 +103,248 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
     <section
       id="about"
       ref={sectionRef}
-      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl scroll-mt-20 flex-col justify-center overflow-x-clip px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+      onPointerDown={handleStagePointerDown}
+      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl scroll-mt-20 flex-col justify-between overflow-x-clip px-5 pt-10 pb-16 select-none sm:select-auto sm:px-8 sm:pt-14 sm:pb-24"
     >
-      {/* Top Status Strip */}
+      {/* Whisper-quiet top metadata row */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4 font-mono text-[11px] text-zinc-500 sm:mb-14"
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72]"
       >
-        <div className="inline-flex items-center gap-2 text-zinc-300">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          <span>{SITE_CONFIG.availability}</span>
+        <div className="inline-flex items-center gap-2.5">
+          <span
+            className="h-1.5 w-1.5 bg-[#ffd900] transition-transform duration-300"
+            style={{ transform: holdingField ? "scale(1.8)" : "scale(1)" }}
+            aria-hidden="true"
+          />
+          <ScrambleText
+            text={SITE_CONFIG.availability}
+            duration={620}
+            className="text-[#d5d1c7]"
+          />
         </div>
 
         <div className="flex items-center gap-3 tabular-nums">
-          <span className="hidden sm:inline text-zinc-400">{college}</span>
-          <span className="hidden sm:inline text-zinc-700">·</span>
+          <span className="hidden sm:inline">{college}</span>
+          <span className="hidden sm:inline text-[#4c4a44]">/</span>
           <span>{istTime || SITE_CONFIG.location}</span>
         </div>
       </motion.div>
 
-      {/* Main Two-Column Balanced Editorial Grid */}
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-        {/* Left Column: Typography, Copy, Actions, Socials */}
-        <motion.div
-          style={{ opacity: heroOpacity }}
-          className="lg:col-span-7 space-y-7"
-        >
-          <div className="space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-zinc-400">
-              {name} · B.Tech {SITE_CONFIG.graduationWindow}
-            </p>
-
-            <h1 className="overflow-hidden text-[clamp(2.4rem,7.8vw,4.75rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[#f4f4f0]">
-              <motion.span style={{ x: lineOneX }} className="block">
-                Building fast web
-              </motion.span>
-              <motion.span
-                style={{ x: lineTwoX }}
-                className="block font-serif italic font-normal text-zinc-300"
-              >
-                &amp; solving algorithms.
-              </motion.span>
-            </h1>
-          </div>
-
-          <p className="max-w-lg text-[15px] leading-[1.7] text-zinc-400 sm:text-base">
-            {bio}
+      {/* Monumental Asymmetric Staggered Display Statement */}
+      <motion.div
+        style={{ opacity: heroOpacity }}
+        animate={{ scale: holdingField ? 0.98 : 1 }}
+        transition={{ type: "spring", stiffness: 220, damping: 24 }}
+        className="relative my-auto py-14 sm:py-20"
+      >
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.28em]">
+          <p className="text-[#ffd900]/90">
+            <ScrambleText
+              text={`${name} — B.Tech ${SITE_CONFIG.graduationWindow}`}
+              duration={540}
+              triggerOnHover
+            />
           </p>
 
-          {/* Primary & Secondary CTAs */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-            <a
-              href="#projects"
-              className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#f4f4f0] px-7 text-sm font-medium text-[#07080a] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+          <span
+            className={`hidden transition-colors duration-300 sm:inline ${
+              holdingField ? "text-[#ffd900]" : "text-[#7e7a72]"
+            }`}
+          >
+            {holdingField
+              ? "PULLING FIELD — RELEASE TO BURST"
+              : "HOLD VOID TO PULL FIELD"}
+          </span>
+        </div>
+
+        <h1
+          className={`text-[clamp(2.85rem,8.4vw,6.6rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[#fffaeb] transition-[text-shadow] duration-200 ${
+            holdingField ? "chromatic-active" : ""
+          }`}
+        >
+          <span className="block overflow-hidden pb-1">
+            <motion.span
+              style={{ x: lineOneX }}
+              initial={{ y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{
+                duration: 0.82,
+                delay: 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="block"
             >
-              <span>View Projects</span>
-              <ArrowDownRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              Building fast web
+            </motion.span>
+          </span>
+          <span className="block overflow-hidden pb-2">
+            <motion.span
+              style={{ x: lineTwoX }}
+              initial={{ y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{
+                duration: 0.88,
+                delay: 0.18,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="block pl-[4vw] font-serif italic font-normal tracking-[-0.015em] text-[#ffd900] sm:pl-[8vw]"
+            >
+              &amp; solving algorithms.
+            </motion.span>
+          </span>
+        </h1>
+
+        {/* Live Cycling Floating Telemetry Callout */}
+        <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="h-5 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={calloutIdx}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72]"
+              >
+                <ScrambleText text={callouts[calloutIdx]} duration={420} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <motion.a
+            href="#chronicle"
+            onMouseEnter={() => playHover(1.04)}
+            onClick={() => playClick(1)}
+            aria-label="Scroll to 4-Year Arc"
+            className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] transition-colors hover:text-[#ffd900] sm:inline-flex"
+          >
+            <span>Scroll</span>
+            <motion.span
+              animate={{ y: [0, 4, 0] }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="text-[#ffd900]"
+            >
+              ↓
+            </motion.span>
+          </motion.a>
+        </div>
+      </motion.div>
+
+      {/* Lower Asymmetric Editorial Split — frameless portrait + right-offset reading column */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="grid grid-cols-1 items-end gap-10 border-t border-dashed border-[#d5d1c7]/[0.14] pt-8 lg:grid-cols-12 lg:gap-12"
+      >
+        {/* Left: Interactive Portrait + Live CF Line */}
+        <div className="flex items-center gap-5 lg:col-span-5">
+          <motion.div
+            whileHover={{ scale: 1.04 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+            className="group/pic relative h-20 w-20 shrink-0 overflow-hidden border border-[#ffd900]/25 bg-[#0d0d0c] sm:h-24 sm:w-24"
+          >
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={name}
+                className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.05] transition-all duration-500 group-hover/pic:scale-105 group-hover/pic:grayscale-0"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="font-serif italic text-3xl text-[#ffd900]/60">
+                  DA
+                </span>
+              </div>
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#ffd900]/15 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/pic:opacity-100"
+            />
+          </motion.div>
+
+          <div className="min-w-0 space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+              Codeforces Telemetry
+            </p>
+            <a
+              href={`https://codeforces.com/profile/${codeforces.handle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={() => playHover(1.1)}
+              onClick={() => playClick(1.1)}
+              data-cursor-label="PROFILE"
+              className="group inline-flex items-center gap-2 font-mono text-xs text-[#eae6dc] transition-colors hover:text-[#fffaeb]"
+            >
+              <span className="truncate">{codeforces.handle}</span>
+              <span className="text-[#4c4a44]">/</span>
+              <span className={`font-semibold tabular-nums ${rankStyle.textClass}`}>
+                {codeforces.rating ?? "—"}
+              </span>
+              <ArrowUpRight
+                className="h-3 w-3 text-[#7e7a72] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ffd900]"
                 aria-hidden="true"
               />
             </a>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#4c4a44]">
+              {codeforces.rank} ·{" "}
+              {codeforces.solvedCount > 0
+                ? `${codeforces.solvedCount}+ solved`
+                : "Active"}
+            </p>
+          </div>
+        </div>
 
-            <a
-              href="#contact"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.03] px-7 text-sm font-medium text-zinc-200 transition-colors hover:border-white/[0.3] hover:bg-white/[0.08] hover:text-white"
+        {/* Right: Narrow Editorial Bio + Magnetic Action Bars */}
+        <div className="space-y-6 lg:col-span-7">
+          <p className="max-w-[52ch] text-[15px] leading-[1.72] text-[#9b978e] sm:text-base">
+            {bio}
+          </p>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <ActionBar
+              href="#projects"
+              variant="primary"
+              arrow="down-right"
+              meta="INDEX"
+              className="sm:min-w-[210px]"
             >
-              <Mail className="h-4 w-4 text-zinc-400" aria-hidden="true" />
-              <span>Get in Touch</span>
-            </a>
+              Explore Work
+            </ActionBar>
+
+            <ActionBar
+              href="#contact"
+              arrow="right"
+              className="sm:min-w-[195px]"
+            >
+              Get in Touch
+            </ActionBar>
           </div>
 
-          {/* Clean Compact Social Links */}
-          <div className="flex flex-wrap items-center gap-2 pt-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-[10px] uppercase tracking-[0.2em]">
             {SOCIAL_LINKS.map((soc) => (
               <a
                 key={soc.id}
                 href={soc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={soc.name}
-                title={`${soc.name} (${soc.handle})`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-3 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/[0.22] hover:bg-white/[0.06] hover:text-zinc-100"
+                onMouseEnter={() => playHover(1.05)}
+                onClick={() => playClick(1)}
+                className="text-[#7e7a72] transition-colors hover:text-[#ffd900]"
               >
-                <SocialIcon id={soc.id} size={13} />
-                <span className="hidden sm:inline">{soc.name}</span>
+                {soc.name}
               </a>
             ))}
           </div>
-        </motion.div>
-
-        {/* Right Column: Editorial Portrait + Live CF Card */}
-        <motion.div
-          style={{ y: portraitY, scale: portraitScale }}
-          className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-[380px] lg:justify-self-end"
-        >
-          <div className="group overflow-hidden rounded-2xl border border-white/[0.1] bg-[#101216]/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] backdrop-blur-md">
-            <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-[#14171f]">
-              {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt={name}
-                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.16),transparent_60%)]">
-                  <span className="font-serif italic text-6xl text-zinc-600">
-                    DA
-                  </span>
-                  <span className="mt-2 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
-                    {codeforces.handle}
-                  </span>
-                </div>
-              )}
-
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-transparent to-transparent opacity-80" />
-
-              {/* Floating Live CF Pill inside portrait */}
-              <a
-                href={`https://codeforces.com/profile/${codeforces.handle}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.12] bg-[#07080a]/80 px-4 py-2.5 backdrop-blur-md transition-colors hover:border-white/25"
-              >
-                <div className="min-w-0">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                    Codeforces · {codeforces.rank}
-                  </p>
-                  <p className="truncate font-mono text-xs font-semibold text-zinc-100">
-                    {codeforces.handle}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span
-                    className={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums ${rankStyle.badgeClass}`}
-                  >
-                    {codeforces.rating ?? "—"}
-                  </span>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 text-zinc-400"
-                    aria-hidden="true"
-                  />
-                </div>
-              </a>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
