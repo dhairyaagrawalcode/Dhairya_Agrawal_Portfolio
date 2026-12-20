@@ -32,6 +32,19 @@ html {
   color: #d5d1c7;
 }
 
+/* Prevent accidental UI text selection during clicks, holds, and drags */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[data-selectable] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -175,6 +188,7 @@ dialog.editorial-dialog {
   margin: auto;
   padding: 0;
   border: none;
+  outline: none;
   background: transparent;
   color: #d5d1c7;
   max-width: min(94vw, 56rem);
@@ -237,12 +251,12 @@ dialog.editorial-dialog::backdrop {
   }
 }
 
-/* Post-interaction form validation */
-.field-input:user-invalid {
+/* Post-interaction form validation (driven by React aria-invalid so resets stay clean) */
+.field-input[aria-invalid="true"] {
   border-color: rgba(248, 113, 113, 0.65);
 }
 
-.field-input:user-invalid:focus {
+.field-input[aria-invalid="true"]:focus {
   border-color: rgba(248, 113, 113, 0.95);
 }
 

@@ -64,6 +64,7 @@ export function ContactSection() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const mailtoDraft = useMemo(() => {
@@ -325,7 +326,16 @@ export function ContactSection() {
               </span>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-8">
+            <form
+              key={formKey}
+              onSubmit={handleSubmit}
+              noValidate
+              autoComplete="off"
+              aria-hidden={submitted}
+              className={`space-y-8 transition-opacity duration-200 ${
+                submitted ? "pointer-events-none invisible opacity-0" : "opacity-100"
+              }`}
+            >
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div className="space-y-2">
                   <label
@@ -336,9 +346,11 @@ export function ContactSection() {
                   </label>
                   <input
                     id="contact-name"
-                    name="name"
+                    name="dispatch_sender_alias"
                     type="text"
-                    autoComplete="name"
+                    autoComplete="one-time-code"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                     value={formState.name}
                     onChange={(e) =>
@@ -373,9 +385,11 @@ export function ContactSection() {
                   </label>
                   <input
                     id="contact-email"
-                    name="email"
+                    name="dispatch_reply_addr"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="one-time-code"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                     value={formState.email}
                     onChange={(e) =>
@@ -411,8 +425,9 @@ export function ContactSection() {
                 </label>
                 <textarea
                   id="contact-message"
-                  name="message"
+                  name="dispatch_note"
                   rows={5}
+                  autoComplete="off"
                   required
                   value={formState.message}
                   onChange={(e) =>
@@ -479,25 +494,148 @@ export function ContactSection() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex flex-col items-center justify-center bg-[#070707]/96 p-6 text-center backdrop-blur-md"
+                  className="absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#070707]/96 p-6 text-center backdrop-blur-md"
                 >
-                  <CheckCircle2
-                    className="h-6 w-6 text-[#ffd900]"
+                  {/* Flying Paper Plane + Golden Contrail Flight Stage */}
+                  <div
                     aria-hidden="true"
-                  />
-                  <h3 className="mt-4 font-serif italic text-3xl text-[#fffaeb]">
-                    Message received.
-                  </h3>
-                  <p className="mt-2 max-w-xs text-sm text-[#7e7a72]">
-                    Thanks for writing in — I&apos;ll reply soon.
-                  </p>
-                  <ActionBar
-                    onClick={() => setSubmitted(false)}
-                    arrow="right"
-                    className="mt-7"
+                    className="relative mb-3 h-28 w-full max-w-sm overflow-visible"
                   >
-                    Send another
-                  </ActionBar>
+                    {/* Curved dashed golden contrail */}
+                    <svg
+                      viewBox="0 0 320 110"
+                      className="h-full w-full overflow-visible"
+                      fill="none"
+                    >
+                      <motion.path
+                        d="M 18 96 C 92 86, 152 60, 298 14"
+                        stroke="#ffd900"
+                        strokeWidth="1.5"
+                        strokeDasharray="4 5"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={{
+                          pathLength: [0, 1, 1],
+                          opacity: [0, 0.75, 0.25],
+                        }}
+                        transition={{
+                          duration: 1.15,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      />
+                    </svg>
+
+                    {/* Origami Paper Plane flying along the arc */}
+                    <motion.div
+                      initial={{
+                        x: -130,
+                        y: 62,
+                        rotate: -12,
+                        scale: 0.75,
+                        opacity: 0,
+                      }}
+                      animate={{
+                        x: [-130, -25, 78, 175],
+                        y: [62, 22, -16, -54],
+                        rotate: [-12, -20, -24, -30],
+                        scale: [0.75, 1.15, 1.05, 0.65],
+                        opacity: [0, 1, 1, 0],
+                      }}
+                      transition={{
+                        duration: 1.15,
+                        times: [0, 0.32, 0.72, 1],
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                    >
+                      <svg
+                        width="44"
+                        height="44"
+                        viewBox="0 0 48 48"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        {/* Upper wing */}
+                        <path
+                          d="M4 22L44 8L24 38L18 27L4 22Z"
+                          fill="#fffaeb"
+                        />
+                        {/* Folded inner wing shadow */}
+                        <path
+                          d="M44 8L18 27L21 36L24 38L44 8Z"
+                          fill="#ffd900"
+                        />
+                        {/* Crease line */}
+                        <path
+                          d="M18 27L44 8"
+                          stroke="#070707"
+                          strokeWidth="1.2"
+                          strokeOpacity="0.45"
+                        />
+                      </svg>
+                    </motion.div>
+
+                    {/* Settled check badge after plane takes off */}
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{
+                        delay: 0.65,
+                        duration: 0.4,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <div className="flex h-12 w-12 items-center justify-center border border-[#ffd900]/45 bg-[#ffd900]/10">
+                        <CheckCircle2
+                          className="h-5 w-5 text-[#ffd900]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  <motion.h3
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.45,
+                      duration: 0.45,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="font-serif italic text-3xl text-[#fffaeb]"
+                  >
+                    Message dispatched.
+                  </motion.h3>
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.58,
+                      duration: 0.4,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="mt-2 max-w-xs text-sm text-[#7e7a72]"
+                  >
+                    Your note is in flight — thanks for writing in, I&apos;ll
+                    reply soon.
+                  </motion.p>
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.72, duration: 0.35 }}
+                  >
+                    <ActionBar
+                      onClick={() => {
+                        setSubmitted(false);
+                        setFormKey((k) => k + 1);
+                      }}
+                      arrow="right"
+                      className="mt-7"
+                    >
+                      Send another
+                    </ActionBar>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -29,7 +29,10 @@ async function getPortfolioData(): Promise<PortfolioData> {
               .from("tech_inventory")
               .select("*")
               .order("sort_order", { ascending: true }),
-            supabase.from("real_projects").select("*"),
+            supabase
+              .from("real_projects")
+              .select("*")
+              .order("id", { ascending: true }),
           ]);
 
         return {

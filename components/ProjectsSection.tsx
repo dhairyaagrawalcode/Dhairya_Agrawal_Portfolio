@@ -202,7 +202,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                           playModalOpen();
                           setSelectedIdx(idx);
                         }}
-                        className="block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#fffaeb] cursor-pointer"
+                        className="block w-full text-left outline-none cursor-pointer"
                       >
                         <h3 className="text-2xl font-semibold tracking-[-0.035em] text-[#eae6dc] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[#fffaeb] sm:text-4xl lg:text-[46px] lg:leading-[1.04]">
                           {proj.title}

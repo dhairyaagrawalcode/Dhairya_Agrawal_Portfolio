@@ -68,6 +68,9 @@ export function ProjectDetailModal({
       dialog.returnValue = "";
       dialog.close();
     }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setRenderedProject(null);
     closingRef.current = false;
     onClose();
@@ -249,10 +252,9 @@ export function ProjectDetailModal({
 
               <button
                 type="button"
-                autoFocus
                 onClick={requestAnimatedClose}
                 aria-label="Close project details"
-                className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#eae6dc] transition-colors hover:text-[#ffd900] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#fffaeb]"
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#eae6dc] transition-colors hover:text-[#ffd900] cursor-pointer outline-none"
               >
                 [ESC] Close
               </button>
@@ -304,14 +306,6 @@ export function ProjectDetailModal({
                       </dt>
                       <dd className="uppercase tracking-[0.12em] text-[#eae6dc]">
                         {categoryLabel}
-                      </dd>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-4 py-3">
-                      <dt className="uppercase tracking-[0.18em] text-[#7e7a72]">
-                        Status
-                      </dt>
-                      <dd className="uppercase tracking-[0.12em] text-[#eae6dc]">
-                        Shipped · AC
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4 py-3">
