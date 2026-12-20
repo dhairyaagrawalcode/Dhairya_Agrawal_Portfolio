@@ -24,7 +24,7 @@ function IlluminatedJourneyList({ journey }: { journey: JourneyItem[] }) {
   const railScale = useTransform(scrollYProgress, [0, 1], [0.04, 1]);
 
   return (
-    <div ref={listRef} className="relative pl-6 sm:pl-8">
+    <div ref={listRef} className="relative pl-5 sm:pl-8">
       {/* Scroll-linked 1px vertical illumination rail */}
       <div
         aria-hidden="true"
@@ -48,7 +48,7 @@ function IlluminatedJourneyList({ journey }: { journey: JourneyItem[] }) {
           >
             <span
               aria-hidden="true"
-              className="absolute top-9 -left-[27px] h-1.5 w-1.5 bg-[#7e7a72] transition-colors group-hover:bg-[#ffd900] sm:-left-[35px]"
+              className="absolute top-9 -left-[23px] h-1.5 w-1.5 bg-[#7e7a72] transition-colors group-hover:bg-[#ffd900] sm:-left-[35px]"
             />
 
             <div className="space-y-1.5 md:col-span-3">

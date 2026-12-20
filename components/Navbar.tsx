@@ -80,7 +80,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
           {/* Center Spread Navigation — pure typography, zero boxes */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-8 lg:gap-12"
+            className="hidden md:flex items-center gap-4 lg:gap-9 xl:gap-12"
           >
             {NAV_LINKS.map((link) => (
               <a
@@ -88,7 +88,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
                 href={link.href}
                 onMouseEnter={() => playHover(1.02)}
                 onClick={() => playClick(1.05)}
-                className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7e7a72] transition-colors duration-200 hover:text-[#fffaeb]"
+                className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e7a72] transition-colors duration-200 hover:text-[#fffaeb] lg:text-[11px] lg:tracking-[0.22em]"
               >
                 {link.label}
               </a>

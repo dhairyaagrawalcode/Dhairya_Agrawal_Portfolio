@@ -161,7 +161,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
         </div>
 
         <h1
-          className={`text-[clamp(2.85rem,8.4vw,6.6rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[#fffaeb] transition-[text-shadow] duration-200 ${
+          className={`text-[clamp(2.3rem,8.8vw,6.6rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#fffaeb] transition-[text-shadow] duration-200 ${
             holdingField ? "chromatic-active" : ""
           }`}
         >
@@ -190,7 +190,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
                 delay: 0.18,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="block pl-[4vw] font-serif italic font-normal tracking-[-0.015em] text-[#ffd900] sm:pl-[8vw]"
+              className="block pl-[3vw] font-serif italic font-normal tracking-[-0.015em] text-[#ffd900] sm:pl-[8vw]"
             >
               &amp; solving algorithms.
             </motion.span>
@@ -314,7 +314,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
               variant="primary"
               arrow="down-right"
               meta="INDEX"
-              className="sm:min-w-[210px]"
+              className="w-full sm:w-auto sm:min-w-[210px]"
             >
               Explore Work
             </ActionBar>
@@ -322,7 +322,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
             <ActionBar
               href="#contact"
               arrow="right"
-              className="sm:min-w-[195px]"
+              className="w-full sm:w-auto sm:min-w-[195px]"
             >
               Get in Touch
             </ActionBar>

@@ -7,7 +7,7 @@ interface FooterProps {
 
 export function Footer({ name }: FooterProps) {
   return (
-    <footer className="border-t border-dashed border-[#d5d1c7]/[0.12] bg-[#070707] py-12 pb-24">
+    <footer className="border-t border-dashed border-[#d5d1c7]/[0.12] bg-[#070707] py-12 pb-28 sm:pb-24">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] tabular-nums">
           <span>

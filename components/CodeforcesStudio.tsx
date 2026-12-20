@@ -108,18 +108,18 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
           >
             <div className="space-y-8">
               {/* Top 3 Metrics — pure scale & dashed hairline */}
-              <div className="grid grid-cols-3 gap-6 border-y border-dashed border-[#d5d1c7]/[0.14] py-6">
+              <div className="grid grid-cols-3 gap-3 border-y border-dashed border-[#d5d1c7]/[0.14] py-5 sm:gap-6 sm:py-6">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
                     Rating
                   </p>
                   <p
-                    className={`mt-2 font-mono text-2xl font-light tabular-nums sm:text-3xl ${rankStyle.textClass}`}
+                    className={`mt-2 font-mono text-xl font-light tabular-nums sm:text-3xl ${rankStyle.textClass}`}
                   >
                     <AnimatedNumber value={codeforces.rating} />
                   </p>
                   {codeforces.maxRating !== null && (
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#4c4a44] tabular-nums">
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] tabular-nums sm:text-[10px] sm:tracking-[0.14em]">
                       max{" "}
                       <span className={maxRankStyle.textClass}>
                         {codeforces.maxRating}
@@ -129,24 +129,24 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
                 </div>
 
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
                     Contests
                   </p>
-                  <p className="mt-2 font-mono text-2xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
+                  <p className="mt-2 font-mono text-xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
                     <AnimatedNumber
                       value={codeforces.contestsCount || null}
                     />
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#4c4a44]">
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] sm:text-[10px] sm:tracking-[0.14em]">
                     rated
                   </p>
                 </div>
 
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
                     Solved
                   </p>
-                  <p className="mt-2 font-mono text-2xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
+                  <p className="mt-2 font-mono text-xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
                     <AnimatedNumber
                       value={
                         codeforces.solvedCount > 0
@@ -156,7 +156,7 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
                       suffix="+"
                     />
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#4c4a44]">
+                  <p className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] sm:text-[10px] sm:tracking-[0.14em]">
                     {codeforces.rank}
                   </p>
                 </div>
@@ -247,7 +247,7 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
                           </span>
                         </div>
                         {sub.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2.5 pl-12 font-mono text-[10px] uppercase tracking-[0.1em] text-[#4c4a44]">
+                          <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#4c4a44] sm:gap-2.5 sm:pl-12">
                             {sub.tags.slice(0, 3).map((tag) => (
                               <span key={tag}>#{tag}</span>
                             ))}

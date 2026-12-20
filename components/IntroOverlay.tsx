@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScrambleText } from "./ScrambleText";
+import { useSound } from "./SoundProvider";
 
 interface IntroOverlayProps {
   name: string;
@@ -12,8 +13,15 @@ interface IntroOverlayProps {
 export function IntroOverlay({ name, handle }: IntroOverlayProps) {
   const [visible, setVisible] = useState(true);
   const [progress, setProgress] = useState(0);
+  const { unlock, playClick } = useSound();
 
   useEffect(() => {
+    // Ensure page is pinned to the top while the welcome animation runs
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -27,12 +35,20 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
     }
 
     const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const unlockAndClose = () => {
+      setVisible(false);
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setVisible(false);
-        document.body.style.overflow = previousOverflow;
+        unlockAndClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -53,8 +69,7 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
         frameId = requestAnimationFrame(tick);
       } else {
         closeTimeout = setTimeout(() => {
-          setVisible(false);
-          document.body.style.overflow = previousOverflow;
+          unlockAndClose();
         }, 180);
       }
     };
@@ -66,6 +81,7 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
       if (closeTimeout) clearTimeout(closeTimeout);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
     };
   }, []);
 
@@ -77,6 +93,7 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
       {visible && (
         <motion.div
           key="intro-stage"
+          onPointerDown={() => unlock()}
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
@@ -89,7 +106,11 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
             <span>cf/{handle}</span>
             <button
               type="button"
-              onClick={() => setVisible(false)}
+              onClick={() => {
+                unlock();
+                playClick(1.1);
+                setVisible(false);
+              }}
               className="text-[#7e7a72] transition-colors hover:text-[#fffaeb] cursor-pointer"
             >
               Skip [ESC]

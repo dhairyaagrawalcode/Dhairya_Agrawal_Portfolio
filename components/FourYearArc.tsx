@@ -68,7 +68,7 @@ export function FourYearArc() {
 
         <div className="space-y-16 lg:col-span-8">
           {/* Word-by-word scroll-scrubbed editorial manifesto */}
-          <h2 className="text-2xl font-normal leading-[1.3] tracking-[-0.02em] sm:text-4xl lg:text-[42px] lg:leading-[1.22]">
+          <h2 className="text-xl font-normal leading-[1.35] tracking-[-0.02em] sm:text-3xl lg:text-[42px] lg:leading-[1.22]">
             {allWords.map((item, i) => {
               const start = (i / allWords.length) * 0.56;
               const end = start + 0.14;
@@ -109,8 +109,8 @@ export function FourYearArc() {
                   whileHover={{ x: 6 }}
                   className={`grid grid-cols-1 gap-2 py-5 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6 ${
                     chapter.status === "active"
-                      ? "bg-[#ffd900]/[0.05] px-3 -mx-3 border-l-2 border-l-[#ffd900]"
-                      : "hover:bg-[#ffd900]/[0.025] hover:px-3 hover:-mx-3"
+                      ? "border-l-2 border-l-[#ffd900] bg-[#ffd900]/[0.05] px-3 sm:-mx-3"
+                      : "hover:bg-[#ffd900]/[0.025] sm:hover:-mx-3 sm:hover:px-3"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] sm:col-span-3">

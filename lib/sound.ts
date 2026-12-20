@@ -8,9 +8,29 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
+  private unlocked = false;
+  private listeners = new Set<(unlocked: boolean) => void>();
   private lastHoverTime = 0;
   private breatheOsc: OscillatorNode | null = null;
   private breatheGain: GainNode | null = null;
+
+  private notifyUnlock(state: boolean) {
+    if (this.unlocked === state) return;
+    this.unlocked = state;
+    this.listeners.forEach((cb) => cb(state));
+  }
+
+  public subscribeUnlock(cb: (unlocked: boolean) => void): () => void {
+    this.listeners.add(cb);
+    cb(this.unlocked);
+    return () => {
+      this.listeners.delete(cb);
+    };
+  }
+
+  public isUnlocked(): boolean {
+    return this.unlocked;
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined" || !this.enabled) return null;
@@ -25,17 +45,39 @@ class SoundEngine {
           .webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
+      this.ctx.onstatechange = () => {
+        this.notifyUnlock(this.ctx?.state === "running");
+      };
     }
 
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
+    if (this.ctx.state === "running") {
+      this.notifyUnlock(true);
+    } else if (this.ctx.state === "suspended") {
+      this.ctx
+        .resume()
+        .then(() => {
+          this.notifyUnlock(this.ctx?.state === "running");
+        })
+        .catch(() => {});
     }
     return this.ctx;
   }
 
+  /** Try eager unlock on load (works on origins with high browser media engagement) */
+  public tryAutoUnlock() {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === "running") {
+      this.notifyUnlock(true);
+    }
+  }
+
   public unlock() {
     if (!this.enabled) return;
-    this.ensureContext();
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === "running") {
+      this.notifyUnlock(true);
+    }
   }
 
   public setEnabled(next: boolean) {

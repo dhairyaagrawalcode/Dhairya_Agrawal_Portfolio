@@ -167,11 +167,11 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     playHover(0.95 + idx * 0.08);
                   }}
                   data-cursor-label="INSPECT"
-                  className={`group relative py-8 transition-all duration-300 sm:py-10 ${
+                  className={`group relative py-7 transition-all duration-300 sm:py-10 ${
                     isDimmed
                       ? "opacity-30"
                       : isHovered
-                        ? "bg-[#ffd900]/[0.035] px-4 -mx-4 opacity-100"
+                        ? "bg-[#ffd900]/[0.035] px-3 opacity-100 sm:-mx-4 sm:px-4"
                         : "opacity-100"
                   }`}
                 >
@@ -204,7 +204,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                         }}
                         className="block w-full text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#fffaeb] cursor-pointer"
                       >
-                        <h3 className="text-3xl font-semibold tracking-[-0.035em] text-[#eae6dc] transition-transform duration-300 group-hover:translate-x-2 group-hover:text-[#fffaeb] sm:text-4xl lg:text-[46px] lg:leading-[1.04]">
+                        <h3 className="text-2xl font-semibold tracking-[-0.035em] text-[#eae6dc] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[#fffaeb] sm:text-4xl lg:text-[46px] lg:leading-[1.04]">
                           {proj.title}
                         </h3>
                         <p className="mt-2.5 max-w-[56ch] text-sm leading-relaxed text-[#7e7a72] transition-colors duration-200 group-hover:text-[#d5d1c7]/85">

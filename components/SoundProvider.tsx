@@ -5,7 +5,9 @@ import { soundEngine } from "@/lib/sound";
 
 interface SoundContextValue {
   enabled: boolean;
+  unlocked: boolean;
   toggle: () => void;
+  unlock: () => void;
   playHover: (pitch?: number) => void;
   playClick: (pitch?: number) => void;
   playModalOpen: () => void;
@@ -17,7 +19,9 @@ interface SoundContextValue {
 
 const SoundContext = createContext<SoundContextValue>({
   enabled: true,
+  unlocked: false,
   toggle: () => {},
+  unlock: () => {},
   playHover: () => {},
   playClick: () => {},
   playModalOpen: () => {},
@@ -29,16 +33,29 @@ const SoundContext = createContext<SoundContextValue>({
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
   const [enabled, setEnabled] = useState(true);
+  const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {
-    const unlock = () => {
+    const unsubscribe = soundEngine.subscribeUnlock((isRunning) => {
+      setUnlocked(isRunning);
+    });
+
+    // Attempt eager unlock (succeeds immediately if browser allows autoplay)
+    soundEngine.tryAutoUnlock();
+
+    const handleGesture = () => {
       soundEngine.unlock();
     };
-    window.addEventListener("pointerdown", unlock, { passive: true, once: true });
-    window.addEventListener("keydown", unlock, { passive: true, once: true });
+
+    window.addEventListener("pointerdown", handleGesture, { passive: true });
+    window.addEventListener("keydown", handleGesture, { passive: true });
+    window.addEventListener("touchstart", handleGesture, { passive: true });
+
     return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      unsubscribe();
+      window.removeEventListener("pointerdown", handleGesture);
+      window.removeEventListener("keydown", handleGesture);
+      window.removeEventListener("touchstart", handleGesture);
     };
   }, []);
 
@@ -54,7 +71,9 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     <SoundContext.Provider
       value={{
         enabled,
+        unlocked,
         toggle,
+        unlock: () => soundEngine.unlock(),
         playHover: (pitch) => soundEngine.playHover(pitch),
         playClick: (pitch) => soundEngine.playClick(pitch),
         playModalOpen: () => soundEngine.playModalOpen(),

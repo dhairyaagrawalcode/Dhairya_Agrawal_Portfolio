@@ -15,7 +15,7 @@ export function SoundToggle({ className = "" }: SoundToggleProps) {
       type="button"
       onClick={toggle}
       aria-label={enabled ? "Mute sound effects" : "Enable sound effects"}
-      className={`group inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] transition-colors hover:text-[#fffaeb] cursor-pointer ${className}`}
+      className={`group inline-flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72] transition-colors hover:text-[#fffaeb] cursor-pointer ${className}`}
     >
       <span>Sound</span>
       <span className="flex h-3.5 items-center gap-[2px]" aria-hidden="true">
@@ -28,9 +28,7 @@ export function SoundToggle({ className = "" }: SoundToggleProps) {
                 : "h-[2px] bg-[#4c4a44]"
             }`}
             style={
-              enabled
-                ? { animationDelay: `${bar * 120}ms` }
-                : undefined
+              enabled ? { animationDelay: `${bar * 120}ms` } : undefined
             }
           />
         ))}

@@ -271,7 +271,7 @@ export function ContactSection() {
 
             {/* Live Subject Preview & Two Razor-Sharp Left-Bordered Action Bars */}
             <div className="space-y-4 border-t border-dashed border-[#d5d1c7]/[0.14] pt-7">
-              <p className="font-mono text-[11px] text-[#7e7a72]">
+              <p className="break-words font-mono text-[11px] text-[#7e7a72]">
                 <span className="uppercase tracking-[0.18em] text-[#4c4a44]">
                   Subj:{" "}
                 </span>

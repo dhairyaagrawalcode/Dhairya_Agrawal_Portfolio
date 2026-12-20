@@ -68,6 +68,21 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
     return () => window.removeEventListener("pointermove", onMove);
   }, [rawX, rawY]);
 
+  // Always start from top on page load/refresh and clear hash jump
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
   // Track active section for the left perimeter rail
   useEffect(() => {
     const elements = SECTION_LABELS.map((s) => ({
@@ -164,16 +179,16 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           </div>
 
           {/* Persistent Bottom-Right Perimeter Sound Toggle */}
-          <div className="fixed right-5 bottom-5 z-50 sm:right-8 sm:bottom-6">
-            <SoundToggle className="bg-[#070707]/85 px-3 py-1.5 backdrop-blur-md border border-[#ffd900]/[0.14]" />
+          <div className="fixed right-3 bottom-3 z-40 sm:right-8 sm:bottom-6">
+            <SoundToggle className="border border-[#ffd900]/[0.16] bg-[#070707]/90 px-2.5 py-1.5 backdrop-blur-md sm:px-3" />
           </div>
 
           {/* Cinematic once-per-session starting curtain */}
           <IntroOverlay name={displayName} handle={data.codeforces.handle} />
 
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Navbar name={displayName} codeforces={data.codeforces} />
+          <Navbar name={displayName} codeforces={data.codeforces} />
 
+          <div className="relative z-10 flex min-h-screen flex-col">
             <main className="flex-1 pt-16">
               <HeroSection profile={data.profile} codeforces={data.codeforces} />
               <MarqueeBand codeforces={data.codeforces} />

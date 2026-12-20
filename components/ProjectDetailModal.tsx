@@ -73,28 +73,42 @@ export function ProjectDetailModal({
     onClose();
   }, [onClose]);
 
-  // Lock background page scroll while modal is open (with scrollbar-width compensation)
+  // Bulletproof background page scroll lock while modal is open (position: fixed prevents wheel/touch scroll)
   useEffect(() => {
     if (!renderedProject) return;
 
     const html = document.documentElement;
     const body = document.body;
+    const scrollY = window.scrollY;
     const scrollbarWidth = window.innerWidth - html.clientWidth;
 
-    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
     const prevBodyOverflow = body.style.overflow;
     const prevBodyPaddingRight = body.style.paddingRight;
 
-    html.style.overflow = "hidden";
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
     body.style.overflow = "hidden";
     if (scrollbarWidth > 0) {
       body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
     return () => {
-      html.style.overflow = prevHtmlOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
       body.style.overflow = prevBodyOverflow;
       body.style.paddingRight = prevBodyPaddingRight;
+      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
     };
   }, [renderedProject]);
 
@@ -207,7 +221,7 @@ export function ProjectDetailModal({
               duration: 0.38,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative flex max-h-[90dvh] flex-col overflow-y-auto overscroll-contain border border-[#ffd900]/[0.24] bg-[#070707] shadow-[0_48px_140px_-24px_rgba(0,0,0,0.98)]"
+            className="relative flex max-h-[92dvh] flex-col overflow-y-auto overscroll-contain border border-[#ffd900]/[0.24] bg-[#070707] shadow-[0_48px_140px_-24px_rgba(0,0,0,0.98)]"
           >
             {/* Animated Golden Top Accent Sweep */}
             <motion.div
@@ -256,7 +270,7 @@ export function ProjectDetailModal({
                   delay: 0.04,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="space-y-10 px-6 py-10 sm:px-10 sm:py-12"
+                className="space-y-8 px-5 py-7 sm:space-y-10 sm:px-10 sm:py-12"
               >
                 <motion.h1
                   id="project-modal-title"
@@ -267,7 +281,7 @@ export function ProjectDetailModal({
                     delay: 0.08,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="text-4xl font-semibold leading-[0.98] tracking-[-0.04em] text-[#fffaeb] sm:text-5xl lg:text-6xl"
+                  className="text-3xl font-semibold leading-[1.0] tracking-[-0.04em] text-[#fffaeb] sm:text-5xl lg:text-6xl"
                 >
                   {active.title}
                 </motion.h1>
