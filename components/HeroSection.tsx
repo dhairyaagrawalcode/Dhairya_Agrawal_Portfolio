@@ -1,20 +1,18 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
-  AnimatePresence,
   useScroll,
   useTransform,
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { SITE_CONFIG } from "@/data/portfolio";
 import { ActionBar } from "./ActionBar";
-import { ScrambleText } from "./ScrambleText";
 import { useSound } from "./SoundProvider";
 import { useHorizontalNav } from "./HorizontalStage";
 import type { CodeforcesData, Profile } from "@/types/portfolio";
@@ -28,7 +26,6 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [istTime, setIstTime] = useState<string>("");
   const [holdingField, setHoldingField] = useState(false);
-  const [calloutIdx, setCalloutIdx] = useState(0);
   const { playHover, playClick, startBreathe, stopBreathe } = useSound();
   const { isHorizontal } = useHorizontalNav();
 
@@ -63,23 +60,6 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
     mouseX.set(0);
     mouseY.set(0);
   };
-
-  const callouts = useMemo(
-    () => [
-      `// LIVE TELEMETRY · CF ${codeforces.rating ?? "ACTIVE"}`,
-      "// NEXT.JS · TYPESCRIPT · SYSTEMS",
-      `// ${SITE_CONFIG.college.toUpperCase()}`,
-      "// ALGORITHMS · DATA STRUCTURES · WEB",
-    ],
-    [codeforces.rating],
-  );
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCalloutIdx((prev) => (prev + 1) % callouts.length);
-    }, 3400);
-    return () => clearInterval(id);
-  }, [callouts.length]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -146,25 +126,21 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72]"
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.18em] text-[#b4b0a6]"
       >
         <div className="inline-flex items-center gap-2.5">
           <span
-            className="h-1.5 w-1.5 bg-[#ffd900] transition-transform duration-300"
-            style={{ transform: holdingField ? "scale(1.8)" : "scale(1)" }}
+            className="h-2 w-2 bg-[#ffd900] transition-transform duration-300"
+            style={{ transform: holdingField ? "scale(1.6)" : "scale(1)" }}
             aria-hidden="true"
           />
-          <ScrambleText
-            text={SITE_CONFIG.availability}
-            duration={620}
-            className="text-[#d5d1c7]"
-          />
+          <span className="text-[#eae6dc]">{SITE_CONFIG.availability}</span>
         </div>
 
         <div className="flex items-center gap-3 tabular-nums">
           <span className="hidden sm:inline">{college}</span>
-          <span className="hidden sm:inline text-[#4c4a44]">/</span>
+          <span className="hidden sm:inline text-[#7e7a72]">/</span>
           <span>{istTime || SITE_CONFIG.location}</span>
         </div>
       </motion.div>
@@ -176,24 +152,10 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
         transition={{ type: "spring", stiffness: 220, damping: 24 }}
         className="relative my-auto py-14 sm:py-20 will-change-transform"
       >
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.28em]">
-          <p className="text-[#ffd900]/90">
-            <ScrambleText
-              text={`${name} — B.Tech ${SITE_CONFIG.graduationWindow}`}
-              duration={540}
-              triggerOnHover
-            />
+        <div className="mb-5 font-mono text-xs uppercase tracking-[0.22em]">
+          <p className="text-[#ffd900]">
+            {name} — B.Tech {SITE_CONFIG.graduationWindow}
           </p>
-
-          <span
-            className={`hidden transition-colors duration-300 sm:inline ${
-              holdingField ? "text-[#ffd900]" : "text-[#7e7a72]"
-            }`}
-          >
-            {holdingField
-              ? "PULLING FIELD — RELEASE TO BURST"
-              : "HOLD VOID TO PULL FIELD"}
-          </span>
         </div>
 
         <h1
@@ -233,31 +195,16 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
           </span>
         </h1>
 
-        {/* Live Cycling Floating Telemetry Callout */}
-        <div className="mt-8 flex items-center justify-between gap-4">
-          <div className="h-5 overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={calloutIdx}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72]"
-              >
-                <ScrambleText text={callouts[calloutIdx]} duration={420} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
+        {/* Quiet scroll cue */}
+        <div className="mt-7 flex items-center justify-end">
           <motion.a
-            href="#chronicle"
+            href="#projects"
             onMouseEnter={() => playHover(1.04)}
             onClick={() => playClick(1)}
-            aria-label="Scroll to 4-Year Arc"
-            className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] transition-colors hover:text-[#ffd900] sm:inline-flex"
+            aria-label="Scroll to Projects"
+            className="hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#b4b0a6] transition-colors hover:text-[#ffd900] sm:inline-flex"
           >
-            <span>{isHorizontal ? "Scroll Sideways" : "Scroll"}</span>
+            <span>{isHorizontal ? "Scroll Sideways" : "View Projects"}</span>
             {isHorizontal ? (
               <motion.span
                 animate={{ x: [0, 5, 0] }}
@@ -353,33 +300,43 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Right: Narrow Editorial Bio + Magnetic Action Bars */}
+        {/* Right: Clear Editorial Bio + Primary CTAs (Projects, Resume PDF, Contact) */}
         <div className="space-y-6 lg:col-span-7">
-          <p className="max-w-[52ch] text-[15px] leading-[1.72] text-[#9b978e] sm:text-base">
+          <p className="max-w-[54ch] text-base leading-[1.72] text-[#c5c1b7] sm:text-[17px]">
             {bio}
           </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <ActionBar
               href="#projects"
               variant="primary"
               arrow="down-right"
-              meta="INDEX"
-              className="w-full sm:w-auto sm:min-w-[210px]"
+              className="w-full sm:w-auto sm:min-w-[185px]"
             >
-              Explore Work
+              View Projects
+            </ActionBar>
+
+            <ActionBar
+              href={SITE_CONFIG.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              arrow="up-right"
+              icon={<FileText className="h-3.5 w-3.5" aria-hidden="true" />}
+              className="w-full sm:w-auto sm:min-w-[175px]"
+            >
+              Resume PDF
             </ActionBar>
 
             <ActionBar
               href="#contact"
               arrow="right"
-              className="w-full sm:w-auto sm:min-w-[195px]"
+              className="w-full sm:w-auto sm:min-w-[165px]"
             >
-              Get in Touch
+              Contact
             </ActionBar>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-[10px] uppercase tracking-[0.2em]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-xs uppercase tracking-[0.16em]">
             {SOCIAL_LINKS.map((soc) => (
               <a
                 key={soc.id}
@@ -388,7 +345,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
                 rel="noopener noreferrer"
                 onMouseEnter={() => playHover(1.05)}
                 onClick={() => playClick(1)}
-                className="text-[#7e7a72] transition-colors hover:text-[#ffd900]"
+                className="text-[#b4b0a6] transition-colors hover:text-[#ffd900]"
               >
                 {soc.name}
               </a>

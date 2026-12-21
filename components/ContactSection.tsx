@@ -169,21 +169,21 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Monumental Opening Statement */}
         <div className="mb-10 max-w-3xl space-y-3 lg:mb-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
-            <ScrambleText text="05 / Get In Touch" duration={500} />
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#ffd900]">
+            05 / Contact
           </p>
           <MaskedLine>
             <h2 className="text-4xl font-semibold leading-[0.98] tracking-[-0.04em] text-[#fffaeb] sm:text-6xl">
               Let&apos;s build something{" "}
               <span className="font-serif italic font-normal tracking-normal text-[#ffd900]">
-                remarkable.
+                together.
               </span>
             </h2>
           </MaskedLine>
           <RevealOnScroll delay={0.08}>
-            <p className="max-w-[50ch] pt-1 text-sm leading-relaxed text-[#7e7a72] sm:text-base">
+            <p className="max-w-[54ch] pt-1 text-base leading-relaxed text-[#c2beb4]">
               Pick a topic and timeline to pre-fill an email draft, copy my
-              address in one click, or dispatch a direct note below.
+              address in one click, or send a direct message below.
             </p>
           </RevealOnScroll>
         </div>

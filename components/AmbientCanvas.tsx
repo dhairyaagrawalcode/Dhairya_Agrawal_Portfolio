@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface NodePoint {
   x: number;
@@ -14,8 +14,18 @@ interface NodePoint {
 
 export function AmbientCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -235,13 +245,15 @@ export function AmbientCanvas() {
       window.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("mouseleave", onMouseLeave);
     };
-  }, []);
+  }, [isDesktop]);
+
+  if (!isDesktop) return null;
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-80"
+      className="pointer-events-none fixed inset-0 z-0 hidden opacity-80 lg:block"
     />
   );
 }

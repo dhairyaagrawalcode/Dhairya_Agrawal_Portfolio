@@ -6,10 +6,10 @@ import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { FiGithub } from "react-icons/fi";
 import { ActionBar } from "./ActionBar";
 import { useSound } from "./SoundProvider";
-import type { ProjectItem } from "@/types/portfolio";
+import type { EnrichedProject } from "./ProjectsSection";
 
 interface ProjectDetailModalProps {
-  project: ProjectItem | null;
+  project: EnrichedProject | null;
   indexLabel: string;
   categoryLabel: string;
   hasPrev: boolean;
@@ -30,14 +30,12 @@ export function ProjectDetailModal({
   onClose,
 }: ProjectDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const [renderedProject, setRenderedProject] = useState<ProjectItem | null>(
-    null,
-  );
+  const [renderedProject, setRenderedProject] =
+    useState<EnrichedProject | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const closingRef = useRef(false);
   const { playClick, playModalClose } = useSound();
 
-  // Open dialog smoothly when a project is selected
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -76,7 +74,7 @@ export function ProjectDetailModal({
     onClose();
   }, [onClose]);
 
-  // Lock background scroll WITHOUT changing window.scrollY (keeps horizontal exhibition locked in place!)
+  // Lock background scroll WITHOUT changing window.scrollY
   useEffect(() => {
     if (!renderedProject) return;
 
@@ -102,7 +100,6 @@ export function ProjectDetailModal({
         e.preventDefault();
         return;
       }
-      // Allow scrolling inside the modal ONLY if its own content overflows
       if (scrollContainer.scrollHeight <= scrollContainer.clientHeight) {
         e.preventDefault();
       }
@@ -121,7 +118,6 @@ export function ProjectDetailModal({
     };
   }, [renderedProject]);
 
-  // Handle native Esc / cancel, backdrop clicks, and ArrowLeft/ArrowRight browsing
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -227,7 +223,7 @@ export function ProjectDetailModal({
               clipPath: "inset(4% 0% 4% 0%)",
             }}
             transition={{
-              duration: 0.38,
+              duration: 0.36,
               ease: [0.22, 1, 0.36, 1],
             }}
             data-modal-scroll
@@ -243,16 +239,16 @@ export function ProjectDetailModal({
               className="h-[2px] w-full shrink-0 bg-gradient-to-r from-[#ffd900] via-[#ffe666] to-[#fffaeb]"
             />
 
-            {/* Subtle warm studio glow inside modal */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_60%_60%_at_75%_0%,rgba(255,217,0,0.09),transparent_70%)]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_60%_60%_at_75%_0%,rgba(255,217,0,0.08),transparent_70%)]"
             />
+
             {/* Top Bar */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-dashed border-[#d5d1c7]/[0.14] bg-[#070707]/95 px-6 py-5 backdrop-blur-md sm:px-10">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em]">
-                <span className="text-[#7e7a72] tabular-nums">{indexLabel}</span>
-                <span className="bg-[#ffd900] px-2 py-0.5 font-semibold text-[#070707]">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-dashed border-[#d5d1c7]/[0.16] bg-[#070707]/95 px-6 py-4 backdrop-blur-md sm:px-10">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.18em]">
+                <span className="text-[#b4b0a6] tabular-nums">{indexLabel}</span>
+                <span className="bg-[#ffd900] px-2 py-0.5 text-[10px] font-semibold text-[#070707]">
                   {categoryLabel}
                 </span>
               </div>
@@ -261,108 +257,119 @@ export function ProjectDetailModal({
                 type="button"
                 onClick={requestAnimatedClose}
                 aria-label="Close project details"
-                className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#eae6dc] transition-colors hover:text-[#ffd900] cursor-pointer outline-none"
+                className="font-mono text-xs uppercase tracking-[0.18em] text-[#eae6dc] transition-colors hover:text-[#ffd900] cursor-pointer outline-none"
               >
                 [ESC] Close
               </button>
             </div>
 
-            {/* Monumental Title & Asymmetric Two-Column Case Study Body */}
+            {/* Structured Recruiter Case Study Body */}
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id ?? active.title}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{
-                  duration: 0.28,
+                  duration: 0.26,
                   delay: 0.04,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="space-y-8 px-5 py-7 sm:space-y-10 sm:px-10 sm:py-12"
+                className="space-y-8 px-5 py-7 sm:px-10 sm:py-10"
               >
-                <motion.h1
+                {/* Optional Screenshot Preview */}
+                {active.resolvedImageUrl && (
+                  <div className="overflow-hidden border border-[#d5d1c7]/[0.14] bg-[#10100e]">
+                    <img
+                      src={active.resolvedImageUrl}
+                      alt={`${active.title} screenshot`}
+                      className="max-h-72 w-full object-cover object-top"
+                    />
+                  </div>
+                )}
+
+                <h1
                   id="project-modal-title"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.36,
-                    delay: 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="text-3xl font-semibold leading-[1.0] tracking-[-0.04em] text-[#fffaeb] sm:text-5xl lg:text-6xl"
+                  className="text-3xl font-semibold leading-[1.02] tracking-[-0.04em] text-[#fffaeb] sm:text-5xl"
                 >
                   {active.title}
-                </motion.h1>
+                </h1>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.36,
-                    delay: 0.14,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="grid grid-cols-1 gap-10 border-t border-dashed border-[#d5d1c7]/[0.14] pt-8 md:grid-cols-12"
-                >
-                  {/* Left Column: Dashed-Rule Metadata Ledger */}
-                  <dl className="divide-y divide-dashed divide-[#d5d1c7]/[0.12] border-b border-dashed border-[#d5d1c7]/[0.12] font-mono text-[11px] md:col-span-5">
+                {/* Problem / What I Built / Outcome Breakdown */}
+                <div className="grid grid-cols-1 gap-8 border-t border-dashed border-[#d5d1c7]/[0.16] pt-7 md:grid-cols-12">
+                  {/* Left: Stack & Metadata */}
+                  <dl className="divide-y divide-dashed divide-[#d5d1c7]/[0.14] border-b border-dashed border-[#d5d1c7]/[0.14] font-mono text-xs md:col-span-4 md:self-start">
                     <div className="flex items-baseline justify-between gap-4 py-3">
-                      <dt className="uppercase tracking-[0.18em] text-[#7e7a72]">
-                        Discipline
+                      <dt className="uppercase tracking-[0.16em] text-[#9b978e]">
+                        Type
                       </dt>
-                      <dd className="uppercase tracking-[0.12em] text-[#eae6dc]">
+                      <dd className="uppercase tracking-[0.12em] text-[#fffaeb]">
                         {categoryLabel}
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4 py-3">
-                      <dt className="uppercase tracking-[0.18em] text-[#7e7a72]">
+                      <dt className="uppercase tracking-[0.16em] text-[#9b978e]">
                         Year
                       </dt>
-                      <dd className="text-[#eae6dc] tabular-nums">
+                      <dd className="text-[#fffaeb] tabular-nums">
                         {active.year || "2026"}
                       </dd>
                     </div>
-                    {Array.isArray(active.tech) && active.tech.length > 0 && (
+                    {active.resolvedTech.length > 0 && (
                       <div className="space-y-2 py-3.5">
-                        <dt className="uppercase tracking-[0.18em] text-[#7e7a72]">
-                          Stack
+                        <dt className="uppercase tracking-[0.16em] text-[#9b978e]">
+                          Tech Used
                         </dt>
-                        <dd className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.1em] text-[#d5d1c7]">
-                          {active.tech.map((tag, i) => (
-                            <span key={i}>{tag}</span>
+                        <dd className="flex flex-wrap gap-2 pt-1">
+                          {active.resolvedTech.map((tag, i) => (
+                            <span
+                              key={i}
+                              className="bg-[#161512] px-2 py-0.5 text-[11px] uppercase tracking-[0.1em] text-[#eae6dc]"
+                            >
+                              {tag}
+                            </span>
                           ))}
                         </dd>
                       </div>
                     )}
                   </dl>
 
-                  {/* Right Column: Editorial Description & Sharp Action Bars */}
-                  <div className="flex flex-col justify-between gap-8 md:col-span-7">
-                    <p className="text-[15px] leading-[1.78] text-[#d5d1c7]/90 sm:text-base">
-                      {active.description}
-                    </p>
+                  {/* Right: Concrete Proof Sections */}
+                  <div className="space-y-6 md:col-span-8">
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#ffd900]">
+                        01 / Problem Solved
+                      </p>
+                      <p className="text-[15px] leading-[1.7] text-[#d5d1c7]">
+                        {active.resolvedProblem}
+                      </p>
+                    </div>
 
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                      {active.git_url && (
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#ffd900]">
+                        02 / What I Built
+                      </p>
+                      <p className="text-[15px] leading-[1.7] text-[#d5d1c7]">
+                        {active.resolvedBuilt}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#ffd900]">
+                        03 / Result &amp; Outcome
+                      </p>
+                      <p className="text-[15px] leading-[1.7] text-[#eae6dc]">
+                        {active.resolvedOutcome}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                      {active.resolvedLiveUrl && (
                         <ActionBar
-                          href={active.git_url}
+                          href={active.resolvedLiveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           variant="primary"
-                          arrow="up-right"
-                          icon={<FiGithub size={14} aria-hidden="true" />}
-                          className="flex-1"
-                        >
-                          Inspect Source
-                        </ActionBar>
-                      )}
-
-                      {active.live_url && (
-                        <ActionBar
-                          href={active.live_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           arrow="up-right"
                           icon={
                             <ExternalLink
@@ -372,18 +379,32 @@ export function ProjectDetailModal({
                           }
                           className="flex-1"
                         >
-                          Launch Live
+                          Open Live Demo
+                        </ActionBar>
+                      )}
+
+                      {active.git_url && (
+                        <ActionBar
+                          href={active.git_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant={active.resolvedLiveUrl ? "default" : "primary"}
+                          arrow="up-right"
+                          icon={<FiGithub size={14} aria-hidden="true" />}
+                          className="flex-1"
+                        >
+                          View Source Code
                         </ActionBar>
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </motion.div>
             </AnimatePresence>
 
-            {/* 3-Slot Editorial Keyboard Navigation Footer */}
+            {/* Keyboard Navigation Footer */}
             {(hasPrev || hasNext) && (
-              <div className="mt-auto flex items-center justify-between border-t border-dashed border-[#d5d1c7]/[0.14] px-6 py-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72] sm:px-10">
+              <div className="mt-auto flex items-center justify-between border-t border-dashed border-[#d5d1c7]/[0.16] px-6 py-4 font-mono text-xs uppercase tracking-[0.18em] text-[#b4b0a6] sm:px-10">
                 <button
                   type="button"
                   onClick={() => {
@@ -391,13 +412,13 @@ export function ProjectDetailModal({
                     onPrev();
                   }}
                   disabled={!hasPrev}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-[#fffaeb] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-[#fffaeb] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer outline-none"
                 >
-                  <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
                 </button>
 
-                <span className="hidden text-[#4c4a44] sm:inline">
+                <span className="hidden text-[#7e7a72] sm:inline">
                   ← → To Browse
                 </span>
 
@@ -408,10 +429,10 @@ export function ProjectDetailModal({
                     onNext();
                   }}
                   disabled={!hasNext}
-                  className="inline-flex items-center gap-2 transition-colors hover:text-[#fffaeb] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-[#fffaeb] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer outline-none"
                 >
                   <span>Next</span>
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             )}

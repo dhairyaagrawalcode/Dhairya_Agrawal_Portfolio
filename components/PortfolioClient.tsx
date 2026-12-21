@@ -6,7 +6,6 @@ import { SoundProvider } from "./SoundProvider";
 import { SoundToggle } from "./SoundToggle";
 import { AmbientCanvas } from "./AmbientCanvas";
 import { CustomCursor } from "./CustomCursor";
-import { IntroOverlay } from "./IntroOverlay";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { MarqueeBand } from "./MarqueeBand";
@@ -45,21 +44,7 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
     return () => window.removeEventListener("pointermove", onMove);
   }, [rawX, rawY]);
 
-  // Always start from top (Chapter 00) on page load/refresh and clear hash jump
-  useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-    if (window.location.hash) {
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, []);
-
+  // Proof-first section order: Intro -> Projects -> Codeforces -> Skills & Experience -> About (4-Year Plan) -> Contact
   const panels = [
     {
       id: "about",
@@ -71,10 +56,6 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           </div>
         </>
       ),
-    },
-    {
-      id: "chronicle",
-      content: <FourYearArc />,
     },
     {
       id: "projects",
@@ -91,8 +72,13 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           journey={data.journey}
           milestones={data.milestones}
           techInventory={data.techInventory}
+          projects={data.projects}
         />
       ),
+    },
+    {
+      id: "chronicle",
+      content: <FourYearArc />,
     },
     {
       id: "contact",
@@ -103,52 +89,39 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
   return (
     <MotionConfig reducedMotion="user">
       <SoundProvider>
-        <div className="relative min-h-screen overflow-x-clip bg-[#070707] text-[#d5d1c7]">
+        <div className="relative min-h-screen overflow-x-clip bg-[#070707] text-[#e0dcd2]">
           {/* Layered analog film grain + subtle architectural grid + warm amber studio wash */}
           <div
             aria-hidden="true"
-            className="editorial-grid-lines pointer-events-none fixed inset-0 z-0 opacity-65"
+            className="editorial-grid-lines pointer-events-none fixed inset-0 z-0 opacity-55"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_65%_48%_at_50%_-8%,rgba(255,217,0,0.12),transparent_62%),radial-gradient(ellipse_45%_40%_at_88%_68%,rgba(255,190,0,0.065),transparent_65%),radial-gradient(ellipse_45%_38%_at_12%_88%,rgba(255,217,0,0.055),transparent_62%)]"
+            className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_65%_48%_at_50%_-8%,rgba(255,217,0,0.10),transparent_62%),radial-gradient(ellipse_45%_40%_at_88%_68%,rgba(255,190,0,0.055),transparent_65%),radial-gradient(ellipse_45%_38%_at_12%_88%,rgba(255,217,0,0.045),transparent_62%)]"
           />
 
           {/* Interactive warm amber spotlight following cursor */}
           <motion.div
             aria-hidden="true"
             style={{ x: spotX, y: spotY }}
-            className="pointer-events-none fixed top-0 left-0 z-0 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(255,217,0,0.085)_0%,rgba(255,217,0,0.02)_42%,transparent_70%)] will-change-transform"
+            className="pointer-events-none fixed top-0 left-0 z-0 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(255,217,0,0.075)_0%,rgba(255,217,0,0.018)_42%,transparent_70%)] will-change-transform"
           />
 
           <div
             aria-hidden="true"
-            className="editorial-grain pointer-events-none fixed inset-0 z-[1] opacity-[0.065] mix-blend-overlay"
+            className="editorial-grain pointer-events-none fixed inset-0 z-[1] opacity-[0.05] mix-blend-overlay"
           />
           <AmbientCanvas />
 
-          {/* Ring-and-dot cursor with interactive labels on pointer-fine devices */}
+          {/* Ring-and-dot cursor on pointer-fine devices */}
           <CustomCursor />
 
-          {/* Right perimeter rotated colophon (desktop) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 xl:flex"
-          >
-            <span className="font-mono text-[9px] uppercase tracking-[0.26em] text-[#4c4a44] [writing-mode:vertical-rl] rotate-180">
-              &copy; {new Date().getFullYear()} {displayName} — INDIA · IST
-            </span>
-          </div>
-
-          {/* Persistent Bottom-Right Perimeter Sound Toggle */}
+          {/* Persistent Bottom-Right Opt-In Sound Toggle (Off by default) */}
           <div className="fixed right-3 bottom-3 z-40 sm:right-8 sm:bottom-5">
-            <SoundToggle className="border border-[#ffd900]/[0.16] bg-[#070707]/90 px-2.5 py-1.5 backdrop-blur-md sm:px-3" />
+            <SoundToggle className="border border-[#d5d1c7]/[0.16] bg-[#070707]/90 px-2.5 py-1.5 backdrop-blur-md sm:px-3" />
           </div>
 
-          {/* Cinematic once-per-session starting curtain */}
-          <IntroOverlay name={displayName} handle={data.codeforces.handle} />
-
-          {/* Desktop: Full-Viewport Horizontal Exhibition | Mobile/Tablet: Smooth Vertical Stack */}
+          {/* Vertical by default for immediate recruiter access; optional Horizontal mode on desktop */}
           <HorizontalStageProvider
             panels={panels}
             header={<Navbar name={displayName} codeforces={data.codeforces} />}
@@ -158,7 +131,7 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           {/* Masked frosted bottom edge vignette */}
           <div
             aria-hidden="true"
-            className="chrome-vignette-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-20"
+            className="chrome-vignette-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-16"
           />
         </div>
       </SoundProvider>

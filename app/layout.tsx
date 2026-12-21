@@ -22,13 +22,13 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Dhairya Agrawal — Engineer, Builder & Competitive Programmer",
+  title: "Dhairya Agrawal — CS Student, Web Developer & Competitive Programmer",
   description:
-    "Personal portfolio and 4-year engineering chronicle of Dhairya Agrawal — B.Tech at Newton School of Technology, building software and solving algorithms on Codeforces.",
+    "First-year B.Tech CS & AI student at Newton School of Technology building web apps, Chrome extensions, and practicing algorithms on Codeforces.",
   openGraph: {
-    title: "Dhairya Agrawal — Engineer, Builder & Competitive Programmer",
+    title: "Dhairya Agrawal — CS Student, Web Developer & Competitive Programmer",
     description:
-      "Projects, live Codeforces telemetry, skills, and engineering journey (2026–2030).",
+      "Selected projects with live demos and source code, live Codeforces stats, skills, and contact.",
     type: "website",
   },
 };

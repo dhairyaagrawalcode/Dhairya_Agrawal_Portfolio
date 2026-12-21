@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, MoveHorizontal, MoveVertical } from "lucide-react";
+import { ArrowUpRight, FileText, MoveHorizontal, MoveVertical } from "lucide-react";
 import { NAV_LINKS, SOCIAL_LINKS } from "@/lib/constants";
+import { SITE_CONFIG } from "@/data/portfolio";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { SocialIcon } from "./SocialIcon";
 import { useSound } from "./SoundProvider";
@@ -91,7 +92,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
                   href={link.href}
                   onMouseEnter={() => playHover(1.02)}
                   onClick={() => playClick(1.05)}
-                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e7a72] transition-colors duration-200 hover:text-[#fffaeb] lg:text-[11px] lg:tracking-[0.22em]"
+                  className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b4b0a6] transition-colors duration-200 hover:text-[#fffaeb] lg:text-xs"
                 >
                   {link.label}
                 </a>
@@ -100,7 +101,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
           )}
 
           {/* Right Live Telemetry, Desktop Scroll-Mode Toggle & Mobile Trigger */}
-          <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+          <div className="flex shrink-0 items-center gap-3.5 sm:gap-5">
             {isDesktop && (
               <button
                 type="button"
@@ -150,13 +151,13 @@ export function Navbar({ name, codeforces }: NavbarProps) {
               href={`https://codeforces.com/profile/${codeforces.handle}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#7e7a72] transition-colors hover:text-[#fffaeb]"
+              className="hidden sm:inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#b4b0a6] transition-colors hover:text-[#fffaeb]"
             >
-              <span className="text-[#4c4a44]">CF</span>
+              <span className="text-[#7e7a72]">CF</span>
               <span className={`font-semibold tabular-nums ${rankStyle.textClass}`}>
                 {codeforces.rating ?? "—"}
               </span>
-              <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
             </a>
 
             <button
@@ -243,18 +244,15 @@ export function Navbar({ name, codeforces }: NavbarProps) {
               ))}
             </nav>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7e7a72]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-6 font-mono text-xs uppercase tracking-[0.16em] text-[#b4b0a6]">
               <a
-                href={`https://codeforces.com/profile/${codeforces.handle}`}
+                href={SITE_CONFIG.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-[#fffaeb]"
+                className="inline-flex items-center gap-2 border border-[#ffd900]/50 bg-[#ffd900]/10 px-3 py-1.5 text-[#ffd900]"
               >
-                <span>CF</span>
-                <span className={`font-semibold tabular-nums ${rankStyle.textClass}`}>
-                  {codeforces.rating ?? "—"}
-                </span>
-                <span>· {codeforces.rank}</span>
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Resume PDF</span>
               </a>
 
               <div className="flex items-center gap-4">

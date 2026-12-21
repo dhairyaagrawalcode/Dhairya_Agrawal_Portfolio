@@ -7,7 +7,7 @@
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  private enabled = true;
+  private enabled = false;
   private unlocked = false;
   private listeners = new Set<(unlocked: boolean) => void>();
   private lastHoverTime = 0;

@@ -6,7 +6,6 @@ import { ArrowUpRight } from "lucide-react";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { RatingGraph } from "./RatingGraph";
 import { MaskedLine } from "./ScrollReveal";
-import { ScrambleText } from "./ScrambleText";
 import { ActionBar } from "./ActionBar";
 import { useSound } from "./SoundProvider";
 import type { CodeforcesData } from "@/types/portfolio";
@@ -72,14 +71,14 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="space-y-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
-              <ScrambleText text="03 / Competitive Programming" duration={520} />
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#ffd900]">
+              02 / Codeforces
             </p>
             <MaskedLine>
               <h2 className="text-3xl font-semibold tracking-[-0.035em] text-[#fffaeb] sm:text-5xl">
                 Codeforces{" "}
                 <span className="font-serif italic font-normal tracking-normal text-[#ffd900]">
-                  Telemetry
+                  Practice
                 </span>
               </h2>
             </MaskedLine>
@@ -211,8 +210,8 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
                 Live submissions will appear here once synced.
               </div>
             ) : (
-              <div className="divide-y divide-dashed divide-[#d5d1c7]/[0.1]">
-                {codeforces.recentAccepted.map((sub, idx) => {
+              <div className="divide-y divide-dashed divide-[#d5d1c7]/[0.14]">
+                {codeforces.recentAccepted.slice(0, 4).map((sub, idx) => {
                   const pStyle = getCFRankStyle(sub.rating);
                   return (
                     <motion.a
@@ -225,44 +224,32 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
                       viewport={{ once: true, amount: 0.25 }}
                       transition={{
                         duration: 0.42,
-                        delay: Math.min(idx * 0.05, 0.25),
+                        delay: Math.min(idx * 0.05, 0.2),
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       onMouseEnter={() => playHover(1.0 + idx * 0.04)}
                       onClick={() => playClick(1.08)}
-                      className="group relative flex flex-col justify-between gap-2 py-4 pl-0 transition-all duration-200 hover:bg-[#ffd900]/[0.03] hover:pl-3 sm:flex-row sm:items-center"
+                      className="group relative flex items-center justify-between gap-4 py-4 pl-0 transition-all duration-200 hover:bg-[#ffd900]/[0.03] hover:pl-3"
                     >
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] bg-[#ffd900] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                       />
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex items-baseline gap-3">
-                          <span className="font-mono text-[11px] text-[#7e7a72] tabular-nums transition-colors group-hover:text-[#ffd900]">
-                            {sub.contestId}
-                            {sub.index}
-                          </span>
-                          <span className="truncate text-sm font-medium text-[#eae6dc] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#fffaeb]">
-                            {sub.name}
-                          </span>
-                        </div>
-                        {sub.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#4c4a44] sm:gap-2.5 sm:pl-12">
-                            {sub.tags.slice(0, 3).map((tag) => (
-                              <span key={tag}>#{tag}</span>
-                            ))}
-                          </div>
-                        )}
+                      <div className="flex min-w-0 items-baseline gap-3">
+                        <span className="shrink-0 font-mono text-xs text-[#9b978e] tabular-nums transition-colors group-hover:text-[#ffd900]">
+                          {sub.contestId}
+                          {sub.index}
+                        </span>
+                        <span className="truncate text-[15px] font-medium text-[#eae6dc] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#fffaeb]">
+                          {sub.name}
+                        </span>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-4 font-mono text-[11px]">
+                      <div className="flex shrink-0 items-center gap-4 font-mono text-xs">
                         <span className={`tabular-nums ${pStyle.textClass}`}>
                           {sub.rating ?? "—"}
                         </span>
-                        <span className="hidden text-[10px] uppercase tracking-[0.12em] text-[#4c4a44] sm:inline">
-                          {sub.language}
-                        </span>
-                        <span className="text-[10px] uppercase tracking-[0.14em] text-emerald-400">
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-400">
                           AC
                         </span>
                       </div>

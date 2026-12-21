@@ -3,7 +3,6 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FOUR_YEAR_ROADMAP, SITE_CONFIG } from "@/data/portfolio";
-import { ScrambleText } from "./ScrambleText";
 import { useSound } from "./SoundProvider";
 
 export function FourYearArc() {
@@ -24,10 +23,10 @@ export function FourYearArc() {
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-3 lg:col-span-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
-            <ScrambleText text="01 / The 4-Year Arc" duration={520} />
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#ffd900]">
+            04 / About
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#4c4a44] tabular-nums">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#b4b0a6] tabular-nums">
             {SITE_CONFIG.college}
             <br />
             {SITE_CONFIG.graduationWindow}
@@ -125,7 +124,7 @@ export function FourYearArc() {
                     </h3>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-[#7e7a72] sm:col-span-5">
+                  <p className="text-sm leading-relaxed text-[#c2beb4] sm:col-span-5">
                     {chapter.focus}
                   </p>
                 </motion.div>

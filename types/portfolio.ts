@@ -28,8 +28,7 @@ export interface MilestoneItem {
 export interface TechItem {
   id?: string | number;
   name: string;
-  status: string;
-  bar_width: string;
+  status?: string | null;
   sort_order?: number;
 }
 
@@ -40,7 +39,11 @@ export interface ProjectItem {
   git_url: string;
   tech: string[];
   category?: string;
-  live_url?: string;
+  live_url?: string | null;
+  image_url?: string | null;
+  problem?: string | null;
+  built?: string | null;
+  outcome?: string | null;
   year?: string;
 }
 

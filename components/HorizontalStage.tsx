@@ -26,11 +26,11 @@ export interface ChapterMeta {
 }
 
 export const PORTFOLIO_CHAPTERS: ChapterMeta[] = [
-  { id: "about", index: "00", label: "Hero" },
-  { id: "chronicle", index: "01", label: "Arc" },
-  { id: "projects", index: "02", label: "Work" },
-  { id: "submissions", index: "03", label: "Telemetry" },
-  { id: "background", index: "04", label: "Background" },
+  { id: "about", index: "00", label: "Intro" },
+  { id: "projects", index: "01", label: "Projects" },
+  { id: "submissions", index: "02", label: "Codeforces" },
+  { id: "background", index: "03", label: "Skills" },
+  { id: "chronicle", index: "04", label: "About" },
   { id: "contact", index: "05", label: "Contact" },
 ];
 
@@ -48,7 +48,7 @@ interface HorizontalNavContextValue {
 const HorizontalNavContext = createContext<HorizontalNavContextValue>({
   isDesktop: false,
   isHorizontal: false,
-  layoutMode: "horizontal",
+  layoutMode: "vertical",
   activeChapter: 0,
   toggleLayoutMode: () => {},
   scrollToChapter: () => {},
@@ -315,7 +315,7 @@ export function HorizontalStageProvider({
   footer: React.ReactNode;
 }) {
   const [isDesktop, setIsDesktop] = useState(false);
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>("horizontal");
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("vertical");
   const [switchingTo, setSwitchingTo] = useState<LayoutMode | null>(null);
   const [activeChapter, setActiveChapter] = useState(0);
   const horizontalScrollerRef = useRef<((idx: number) => void) | null>(null);

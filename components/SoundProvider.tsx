@@ -18,7 +18,7 @@ interface SoundContextValue {
 }
 
 const SoundContext = createContext<SoundContextValue>({
-  enabled: true,
+  enabled: false,
   unlocked: false,
   toggle: () => {},
   unlock: () => {},
@@ -32,7 +32,7 @@ const SoundContext = createContext<SoundContextValue>({
 });
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {

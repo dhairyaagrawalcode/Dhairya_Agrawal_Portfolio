@@ -59,9 +59,9 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
 ];
 
 export const NAV_LINKS = [
-  { label: "Profile", href: "#about" },
-  { label: "Problemset", href: "#projects" },
-  { label: "Submissions", href: "#submissions" },
-  { label: "Contests", href: "#background" },
-  { label: "Talks", href: "#contact" },
+  { label: "Projects", href: "#projects" },
+  { label: "Codeforces", href: "#submissions" },
+  { label: "Skills", href: "#background" },
+  { label: "About", href: "#chronicle" },
+  { label: "Contact", href: "#contact" },
 ];

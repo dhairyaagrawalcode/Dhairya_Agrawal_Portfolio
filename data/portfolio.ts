@@ -12,19 +12,91 @@ import type {
  * ============================================================================
  * Edit this file anytime over the next 4 years to add new projects, skills,
  * internships, hackathons, or milestones — OR keep managing them in Supabase.
- * Any items added in Supabase automatically merge with or override defaults here.
+ * Place your latest resume PDF at `public/resume.pdf` so the Resume buttons
+ * open it directly.
  */
 
 export const SITE_CONFIG = {
   handle: "dhairyaagrawalcode",
   email: "dhairyaagrawalcode@gmail.com",
+  resumeUrl: "/resume.pdf",
   location: "India · IST",
   degree: "B.Tech in Computer Science & AI",
   college: "Newton School of Technology",
   graduationWindow: "2026 — 2030",
-  availability: "Open to collaborations & internships",
+  availability: "First-Year CS Student · Open to Internships & Collaborations",
   statement:
-    "Documenting a four-year engineering journey — crafting fast web experiences, sharpening algorithmic thinking on Codeforces, and building in public.",
+    "First-year B.Tech CS student — learning in public by shipping real web tools, solving Codeforces problems daily, and turning ideas into working software.",
+};
+
+export interface ProjectCaseNotes {
+  category: string;
+  tagline: string;
+  problem: string;
+  built: string;
+  outcome: string;
+  live_url?: string | null;
+  image_url?: string | null;
+  techOverride?: string[];
+}
+
+/**
+ * Structured, honest project proof (Tagline + Problem -> What I Built -> Outcome)
+ * keyed by project title. Add `live_url` and `image_url` (e.g. `/projects/monodot.png`)
+ * as soon as your live demos and screenshots are ready!
+ */
+export const PROJECT_CASE_NOTES: Record<string, ProjectCaseNotes> = {
+  monodot: {
+    category: "Web App",
+    tagline: "Daily Codeforces practice planner and visual DSA topic roadmap.",
+    problem:
+      "Practicing competitive programming consistently is hard when problems are scattered and study plans aren't tailored to your current Codeforces rating.",
+    built:
+      "Built the Next.js & TypeScript web app with a visual CP topic roadmap, personalized daily practice queues, an in-app code scratchpad, and API-assisted hint/complexity feedback.",
+    outcome:
+      "Used daily for my own Codeforces prep; structured 80+ solved problems into repeatable topic drills. (Private repo — live walkthrough available on request.)",
+    techOverride: ["Next.js", "TypeScript", "Tailwind CSS", "Codeforces API"],
+  },
+  "newton portal hub": {
+    category: "Chrome Extension",
+    tagline: "Attendance tracker, bunk calculator, and study tasks for Newton School.",
+    problem:
+      "Newton School students had to manually calculate whether they were safe above the 75% attendance cutoff or how many classes they needed to recover.",
+    built:
+      "Built a Manifest V3 Chrome extension that auto-syncs live attendance from my.newtonschool.co, calculates exact safe bunks, simulates +1 attend/miss scenarios, injects target badges into portal cards, and saves study tasks offline in Chrome Storage.",
+    outcome:
+      "Adopted by classmates at Newton School of Technology for daily attendance tracking and coursework checklists.",
+  },
+  peergrid: {
+    category: "Full-Stack",
+    tagline: "Student project showcase and peer community built with Next.js & Supabase.",
+    problem:
+      "College students lacked a focused space to share coding projects, track learning streaks, and connect with peers building similar things on campus.",
+    built:
+      "Built the full-stack Next.js frontend and Supabase Postgres/Auth backend with project showcase feeds, student profiles, and responsive animations.",
+    outcome:
+      "Shipped end-to-end authentication, database schema, and live Vercel deployment as an early full-stack milestone.",
+  },
+  canvashub: {
+    category: "Full-Stack",
+    tagline: "Online art gallery and listing platform for independent artists.",
+    problem:
+      "Independent student artists needed a simple, distraction-free gallery to list original artwork and share portfolio collections online.",
+    built:
+      "Implemented the gallery browsing UI, artwork listing flows, responsive grid layouts, and Supabase storage/database integration in Next.js.",
+    outcome:
+      "Completed end-to-end CRUD listing workflows and image-heavy responsive layouts deployed on Next.js.",
+  },
+  meetwise: {
+    category: "Web App",
+    tagline: "Turns recorded meeting audio into structured summaries and action items.",
+    problem:
+      "Reviewing long recorded meetings or study sessions takes too long when you only need key decisions and action items.",
+    built:
+      "Built the Next.js & React interface for uploading meeting audio, displaying structured summaries and action points, and persisting notes with Supabase.",
+    outcome:
+      "Delivered a clean upload-to-summary workflow for turning lecture and team call recordings into scannable bullet notes.",
+  },
 };
 
 export interface CollegeChapter {
@@ -45,25 +117,25 @@ export const FOUR_YEAR_ROADMAP: CollegeChapter[] = [
     year: "2027 — 28",
     label: "Year 02 · Systems & Open Source",
     status: "upcoming",
-    focus: "Distributed systems, open-source contributions, hackathons & ICPC.",
+    focus: "Backend systems, open-source contributions, hackathons & ICPC.",
   },
   {
     year: "2028 — 29",
-    label: "Year 03 · Industry & Scale",
+    label: "Year 03 · Internships & Production",
     status: "upcoming",
-    focus: "Software engineering internships, production architecture & AI tooling.",
+    focus: "Software internships, production web architecture & practical tooling.",
   },
   {
     year: "2029 — 30",
     label: "Year 04 · Capstone & Launch",
     status: "upcoming",
-    focus: "Flagship engineering products, research, and full-time launch.",
+    focus: "Flagship student products, research, and full-time engineering roles.",
   },
 ];
 
 export const FALLBACK_PROFILE: Profile = {
   name: "Dhairya Agrawal",
-  bio: "B.Tech student at Newton School of Technology building modern web software, competing on Codeforces, and sharing what I learn along the way.",
+  bio: "First-year B.Tech Computer Science student at Newton School of Technology. I build web apps and developer tools, compete regularly on Codeforces, and share what I learn in public.",
   college: "Newton School of Technology",
   timeline_start: "August 2026",
   photo_url: null,
