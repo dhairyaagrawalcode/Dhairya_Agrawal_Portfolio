@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { useSound } from "./SoundProvider";
 import type { CFRatingPoint } from "@/types/portfolio";
 
 interface RatingGraphProps {
@@ -12,11 +10,10 @@ interface RatingGraphProps {
 
 export function RatingGraph({ history, accentHex }: RatingGraphProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const { playHover } = useSound();
 
   if (!history || history.length === 0) {
     return (
-      <div className="flex h-36 items-center justify-center border-y border-dashed border-[#d5d1c7]/[0.1] font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+      <div className="flex h-36 items-center justify-center border-y border-[#eae6dc]/[0.1] text-xs text-[#9e9a91]">
         No rated contests recorded yet
       </div>
     );
@@ -24,7 +21,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
 
   const width = 420;
   const height = 148;
-  const padX = 28;
+  const padX = 32;
   const padY = 16;
 
   const ratings = history.map((h) => h.newRating);
@@ -69,7 +66,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
     { val: 1200, label: "1200", color: "rgba(213, 209, 199, 0.14)" },
     { val: 1400, label: "1400", color: "rgba(213, 209, 199, 0.14)" },
     { val: 1600, label: "1600", color: "rgba(213, 209, 199, 0.14)" },
-    { val: 1900, label: "1900", color: "rgba(255, 217, 0, 0.22)" },
+    { val: 1900, label: "1900", color: "rgba(255, 217, 0, 0.25)" },
   ].filter((t) => t.val > minVal && t.val < maxVal);
 
   const activePoint =
@@ -77,15 +74,15 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
   const delta = activePoint.item.newRating - activePoint.item.oldRating;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 text-xs">
         <span
-          className="truncate text-[#7e7a72]"
+          className="truncate text-[#9e9a91]"
           title={activePoint.item.contestName}
         >
           {activePoint.item.contestName}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
+        <span className="flex shrink-0 items-center gap-1.5 font-mono tabular-nums">
           <span className="font-semibold text-[#fffaeb]">
             {activePoint.item.newRating}
           </span>
@@ -95,7 +92,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
         </span>
       </div>
 
-      <div className="relative overflow-hidden bg-[#0b0b0a] py-2">
+      <div className="relative overflow-hidden rounded-lg bg-[#111110] py-2">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-36 w-full overflow-visible"
@@ -104,7 +101,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
         >
           <defs>
             <linearGradient id="cfAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffd900" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#ffd900" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#ffd900" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -123,9 +120,9 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
                   strokeWidth="1"
                 />
                 <text
-                  x={4}
+                  x={2}
                   y={y + 3}
-                  fill="#4c4a44"
+                  fill="#9e9a91"
                   fontSize="9"
                   fontFamily="var(--font-mono)"
                 >
@@ -140,11 +137,10 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
             x2={width - padX}
             y1={height - padY}
             y2={height - padY}
-            stroke="rgba(213,209,199,0.08)"
+            stroke="rgba(213,209,199,0.1)"
             strokeWidth="1"
           />
 
-          {/* Vertical tracking crosshair on active contest */}
           <line
             x1={activePoint.x}
             x2={activePoint.x}
@@ -155,29 +151,16 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
             strokeWidth="1"
           />
 
-          {areaPath && (
-            <motion.path
-              d={areaPath}
-              fill="url(#cfAreaGrad)"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            />
-          )}
+          {areaPath && <path d={areaPath} fill="url(#cfAreaGrad)" />}
 
           {linePath && (
-            <motion.path
+            <path
               d={linePath}
               fill="none"
               stroke="#ffd900"
               strokeWidth="1.9"
               strokeLinejoin="round"
               strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
             />
           )}
 
@@ -185,15 +168,10 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
             const isActive =
               hoveredIdx === i ||
               (hoveredIdx === null && i === points.length - 1);
-            const normalizedPitch =
-              0.85 + ((pt.item.newRating - minVal) / range) * 0.55;
             return (
               <g
                 key={pt.item.contestId}
-                onMouseEnter={() => {
-                  setHoveredIdx(i);
-                  playHover(normalizedPitch);
-                }}
+                onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 className="cursor-pointer"
               >
@@ -202,7 +180,7 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
                   cx={pt.x}
                   cy={pt.y}
                   r={isActive ? 4.5 : 2.75}
-                  fill="#070707"
+                  fill="#0a0a09"
                   stroke={isActive ? "#ffd900" : accentHex}
                   strokeWidth="1.75"
                 />

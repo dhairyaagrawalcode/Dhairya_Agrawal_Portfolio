@@ -1,20 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useMotionValue,
-  useSpring,
-} from "framer-motion";
-import { ArrowUpRight, FileText } from "lucide-react";
+import React from "react";
+import { ArrowDownRight, ArrowUpRight, FileText } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { SITE_CONFIG } from "@/data/portfolio";
-import { ActionBar } from "./ActionBar";
-import { useSound } from "./SoundProvider";
-import { useHorizontalNav } from "./HorizontalStage";
 import type { CodeforcesData, Profile } from "@/types/portfolio";
 
 interface HeroSectionProps {
@@ -23,90 +13,10 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ profile, codeforces }: HeroSectionProps) {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [istTime, setIstTime] = useState<string>("");
-  const [holdingField, setHoldingField] = useState(false);
-  const { playHover, playClick, startBreathe, stopBreathe } = useSound();
-  const { isHorizontal } = useHorizontalNav();
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const lineOneX = useTransform(scrollYProgress, [0, 1], [0, -44]);
-  const lineTwoX = useTransform(scrollYProgress, [0, 1], [0, 44]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.14]);
-
-  // Subtle 3D mouse-driven parallax depth on the hero stage
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const headlineShiftX = useSpring(mouseX, { stiffness: 110, damping: 24 });
-  const headlineShiftY = useSpring(mouseY, { stiffness: 110, damping: 24 });
-  const portraitShiftX = useTransform(headlineShiftX, (v) => -v * 0.7);
-  const portraitShiftY = useTransform(headlineShiftY, (v) => -v * 0.7);
-
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const rect = sectionRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(nx * 14);
-    mouseY.set(ny * 10);
-  };
-
-  const handleHeroPointerLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  useEffect(() => {
-    const updateClock = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }).format(new Date());
-        setIstTime(`${formatted} IST`);
-      } catch {
-        setIstTime("IST");
-      }
-    };
-    updateClock();
-    const id = setInterval(updateClock, 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    const handlePointerUp = () => {
-      if (holdingField) {
-        setHoldingField(false);
-        stopBreathe();
-        playClick(1.25);
-      }
-    };
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
-    return () => {
-      window.removeEventListener("pointerup", handlePointerUp);
-      window.removeEventListener("pointercancel", handlePointerUp);
-    };
-  }, [holdingField, stopBreathe, playClick]);
-
-  const handleStagePointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest("a, button, input, textarea")) return;
-    setHoldingField(true);
-    startBreathe();
-  };
-
   const name = profile?.name || "Dhairya Agrawal";
   const bio =
     profile?.bio ||
-    "Computer Science undergraduate at Newton School of Technology. I design and build modern web software, compete on Codeforces, and share what I learn along the way.";
+    "First-year B.Tech Computer Science student at Newton School of Technology. I build web apps and developer tools, compete regularly on Codeforces, and share what I learn in public.";
   const college = profile?.college || SITE_CONFIG.college;
   const photoUrl = profile?.photo_url;
   const rankStyle = getCFRankStyle(codeforces.rating);
@@ -114,245 +24,115 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
   return (
     <section
       id="about"
-      ref={sectionRef}
-      onPointerDown={handleStagePointerDown}
-      onPointerMove={handleHeroPointerMove}
-      onPointerLeave={handleHeroPointerLeave}
-      className={`relative mx-auto flex max-w-6xl scroll-mt-20 flex-col justify-between overflow-x-clip px-5 pt-10 pb-16 select-none sm:select-auto sm:px-8 sm:pt-14 sm:pb-24 ${
-        isHorizontal ? "min-h-[76dvh]" : "min-h-[calc(100dvh-4rem)]"
-      }`}
+      className="mx-auto max-w-5xl scroll-mt-20 px-5 pt-12 pb-20 sm:px-8 sm:pt-20 sm:pb-24"
     >
-      {/* Whisper-quiet top metadata row */}
-      <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.18em] text-[#b4b0a6]"
-      >
-        <div className="inline-flex items-center gap-2.5">
-          <span
-            className="h-2 w-2 bg-[#ffd900] transition-transform duration-300"
-            style={{ transform: holdingField ? "scale(1.6)" : "scale(1)" }}
-            aria-hidden="true"
-          />
-          <span className="text-[#eae6dc]">{SITE_CONFIG.availability}</span>
-        </div>
-
-        <div className="flex items-center gap-3 tabular-nums">
-          <span className="hidden sm:inline">{college}</span>
-          <span className="hidden sm:inline text-[#7e7a72]">/</span>
-          <span>{istTime || SITE_CONFIG.location}</span>
-        </div>
-      </motion.div>
-
-      {/* Monumental Asymmetric Staggered Display Statement */}
-      <motion.div
-        style={{ opacity: heroOpacity, x: headlineShiftX, y: headlineShiftY }}
-        animate={{ scale: holdingField ? 0.98 : 1 }}
-        transition={{ type: "spring", stiffness: 220, damping: 24 }}
-        className="relative my-auto py-14 sm:py-20 will-change-transform"
-      >
-        <div className="mb-5 font-mono text-xs uppercase tracking-[0.22em]">
-          <p className="text-[#ffd900]">
-            {name} — B.Tech {SITE_CONFIG.graduationWindow}
-          </p>
-        </div>
-
-        <h1
-          className={`text-[clamp(2.3rem,8.8vw,6.6rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#fffaeb] transition-[text-shadow] duration-200 ${
-            holdingField ? "chromatic-active" : ""
-          }`}
-        >
-          <span className="block overflow-hidden pb-1">
-            <motion.span
-              style={{ x: lineOneX }}
-              initial={{ y: "110%" }}
-              animate={{ y: "0%" }}
-              transition={{
-                duration: 0.82,
-                delay: 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="block"
-            >
-              Building fast web
-            </motion.span>
-          </span>
-          <span className="block overflow-hidden pb-2">
-            <motion.span
-              style={{ x: lineTwoX }}
-              initial={{ y: "110%" }}
-              animate={{ y: "0%" }}
-              transition={{
-                duration: 0.88,
-                delay: 0.18,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="block pl-[3vw] font-serif italic font-normal tracking-[-0.015em] text-[#ffd900] sm:pl-[8vw]"
-            >
-              &amp; solving algorithms.
-            </motion.span>
-          </span>
-        </h1>
-
-        {/* Quiet scroll cue */}
-        <div className="mt-7 flex items-center justify-end">
-          <motion.a
-            href="#projects"
-            onMouseEnter={() => playHover(1.04)}
-            onClick={() => playClick(1)}
-            aria-label="Scroll to Projects"
-            className="hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#b4b0a6] transition-colors hover:text-[#ffd900] sm:inline-flex"
-          >
-            <span>{isHorizontal ? "Scroll Sideways" : "View Projects"}</span>
-            {isHorizontal ? (
-              <motion.span
-                animate={{ x: [0, 5, 0] }}
-                transition={{
-                  duration: 1.8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="text-[#ffd900]"
-              >
-                →
-              </motion.span>
-            ) : (
-              <motion.span
-                animate={{ y: [0, 4, 0] }}
-                transition={{
-                  duration: 1.8,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="text-[#ffd900]"
-              >
-                ↓
-              </motion.span>
-            )}
-          </motion.a>
-        </div>
-      </motion.div>
-
-      {/* Lower Asymmetric Editorial Split — frameless portrait + right-offset reading column */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="grid grid-cols-1 items-end gap-10 border-t border-dashed border-[#d5d1c7]/[0.14] pt-8 lg:grid-cols-12 lg:gap-12"
-      >
-        {/* Left: Interactive Portrait + Live CF Line */}
-        <div className="flex items-center gap-5 lg:col-span-5">
-          <motion.div
-            style={{ x: portraitShiftX, y: portraitShiftY }}
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 320, damping: 22 }}
-            className="group/pic relative h-20 w-20 shrink-0 overflow-hidden border border-[#ffd900]/25 bg-[#0d0d0c] will-change-transform sm:h-24 sm:w-24"
-          >
-            {photoUrl ? (
-              <img
-                src={photoUrl}
-                alt={name}
-                className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.05] transition-all duration-500 group-hover/pic:scale-105 group-hover/pic:grayscale-0"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <span className="font-serif italic text-3xl text-[#ffd900]/60">
-                  DA
-                </span>
-              </div>
-            )}
-            <div
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        {/* Left: Core Intro & Single-Primary Action Hierarchy */}
+        <div className="space-y-6 lg:col-span-8">
+          <div className="inline-flex items-center gap-2 text-xs text-[#9e9a91]">
+            <span
+              className="h-2 w-2 rounded-full bg-[#ffd900]"
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#ffd900]/15 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/pic:opacity-100"
             />
-          </motion.div>
-
-          <div className="min-w-0 space-y-1.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
-              Codeforces Telemetry
-            </p>
-            <a
-              href={`https://codeforces.com/profile/${codeforces.handle}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={() => playHover(1.1)}
-              onClick={() => playClick(1.1)}
-              data-cursor-label="PROFILE"
-              className="group inline-flex items-center gap-2 font-mono text-xs text-[#eae6dc] transition-colors hover:text-[#fffaeb]"
-            >
-              <span className="truncate">{codeforces.handle}</span>
-              <span className="text-[#4c4a44]">/</span>
-              <span className={`font-semibold tabular-nums ${rankStyle.textClass}`}>
-                {codeforces.rating ?? "—"}
-              </span>
-              <ArrowUpRight
-                className="h-3 w-3 text-[#7e7a72] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ffd900]"
-                aria-hidden="true"
-              />
-            </a>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#4c4a44]">
-              {codeforces.rank} ·{" "}
-              {codeforces.solvedCount > 0
-                ? `${codeforces.solvedCount}+ solved`
-                : "Active"}
-            </p>
+            <span>
+              {college} · {SITE_CONFIG.graduationWindow}
+            </span>
           </div>
-        </div>
 
-        {/* Right: Clear Editorial Bio + Primary CTAs (Projects, Resume PDF, Contact) */}
-        <div className="space-y-6 lg:col-span-7">
-          <p className="max-w-[54ch] text-base leading-[1.72] text-[#c5c1b7] sm:text-[17px]">
+          <h1 className="text-[clamp(2.5rem,6.8vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#fffaeb]">
+            Building fast web{" "}
+            <span className="font-serif italic font-normal tracking-[-0.01em] text-[#ffd900]">
+              &amp; solving algorithms.
+            </span>
+          </h1>
+
+          <p className="max-w-[54ch] text-base leading-[1.65] text-[#c8c4ba] sm:text-[18px]">
             {bio}
           </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <ActionBar
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a
               href="#projects"
-              variant="primary"
-              arrow="down-right"
-              className="w-full sm:w-auto sm:min-w-[185px]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#ffd900] px-5 py-2.5 text-sm font-medium text-[#0a0a09] transition-colors hover:bg-[#ffea5c]"
             >
-              View Projects
-            </ActionBar>
+              <span>View Projects</span>
+              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+            </a>
 
-            <ActionBar
+            <a
               href={SITE_CONFIG.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              arrow="up-right"
-              icon={<FileText className="h-3.5 w-3.5" aria-hidden="true" />}
-              className="w-full sm:w-auto sm:min-w-[175px]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#eae6dc]/[0.18] px-5 py-2.5 text-sm font-medium text-[#f4f1ea] transition-colors hover:border-[#eae6dc]/40 hover:bg-[#161614]"
             >
-              Resume PDF
-            </ActionBar>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>Resume</span>
+            </a>
 
-            <ActionBar
+            <a
               href="#contact"
-              arrow="right"
-              className="w-full sm:w-auto sm:min-w-[165px]"
+              className="inline-flex items-center px-3 py-2.5 text-sm text-[#d8d4ca] underline decoration-[#eae6dc]/25 underline-offset-4 transition-colors hover:text-[#ffd900] hover:decoration-[#ffd900]"
             >
-              Contact
-            </ActionBar>
+              Get in touch
+            </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-xs uppercase tracking-[0.16em]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-xs text-[#9e9a91]">
             {SOCIAL_LINKS.map((soc) => (
               <a
                 key={soc.id}
                 href={soc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseEnter={() => playHover(1.05)}
-                onClick={() => playClick(1)}
-                className="text-[#b4b0a6] transition-colors hover:text-[#ffd900]"
+                className="transition-colors hover:text-[#f4f1ea]"
               >
                 {soc.name}
               </a>
             ))}
           </div>
         </div>
-      </motion.div>
+
+        {/* Right: Quiet Portrait + Live Codeforces Summary */}
+        <div className="flex flex-row items-center gap-5 lg:col-span-4 lg:flex-col lg:items-end lg:text-right">
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[#eae6dc]/[0.12] bg-[#121210] sm:h-28 sm:w-28 lg:h-40 lg:w-40">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={name}
+                className="h-full w-full object-cover object-center"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="font-serif italic text-3xl text-[#ffd900]/75 sm:text-4xl">
+                  DA
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1">
+            <p className="text-xs text-[#9e9a91]">Codeforces</p>
+            <a
+              href={`https://codeforces.com/profile/${codeforces.handle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#f4f1ea] transition-colors hover:text-[#ffd900]"
+            >
+              <span className="truncate">{codeforces.handle}</span>
+              <span className={`tabular-nums ${rankStyle.textClass}`}>
+                {codeforces.rating ?? "—"}
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+            </a>
+            <p className="text-xs text-[#9e9a91]">
+              {codeforces.rank}
+              {codeforces.solvedCount > 0
+                ? ` · ${codeforces.solvedCount}+ solved`
+                : ""}
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
