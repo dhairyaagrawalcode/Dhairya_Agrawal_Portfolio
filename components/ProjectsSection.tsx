@@ -53,10 +53,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   return (
     <section
       id="projects"
-      className="scroll-mt-20 border-t border-dashed border-[#d5d1c7]/[0.12] py-24 sm:py-32 lg:py-40"
+      className="scroll-mt-20 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="mb-14 flex flex-col justify-between gap-6 sm:mb-16 sm:flex-row sm:items-end">
+        <div className="mb-10 flex flex-col justify-between gap-6 sm:mb-12 sm:flex-row sm:items-end lg:mb-8">
           <div className="space-y-2.5">
             <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
               <ScrambleText text="02 / Selected Work" duration={520} />
@@ -167,7 +167,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     playHover(0.95 + idx * 0.08);
                   }}
                   data-cursor-label="INSPECT"
-                  className={`group relative py-7 transition-all duration-300 sm:py-10 ${
+                  className={`group relative py-7 transition-all duration-300 sm:py-8 lg:py-4 ${
                     isDimmed
                       ? "opacity-30"
                       : isHovered
@@ -175,6 +175,13 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                         : "opacity-100"
                   }`}
                 >
+                  {/* Crisp vertical-reveal golden hover rail (immune to horizontal track transform) */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] origin-center bg-[#ffd900] transition-transform duration-300 ease-out ${
+                      isHovered ? "scale-y-100" : "scale-y-0"
+                    }`}
+                  />
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center md:gap-6">
                     {/* Left: Quiet Tabular Index */}
                     <div className="flex items-center justify-between md:col-span-2 md:flex-col md:items-start md:gap-2">
@@ -204,10 +211,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                         }}
                         className="block w-full text-left outline-none cursor-pointer"
                       >
-                        <h3 className="text-2xl font-semibold tracking-[-0.035em] text-[#eae6dc] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[#fffaeb] sm:text-4xl lg:text-[46px] lg:leading-[1.04]">
+                        <h3 className="text-2xl font-semibold tracking-[-0.035em] text-[#eae6dc] transition-all duration-300 group-hover:translate-x-2 group-hover:tracking-[-0.015em] group-hover:text-[#fffaeb] sm:text-3xl lg:text-[32px] lg:leading-[1.06]">
                           {proj.title}
                         </h3>
-                        <p className="mt-2.5 max-w-[56ch] text-sm leading-relaxed text-[#7e7a72] transition-colors duration-200 group-hover:text-[#d5d1c7]/85">
+                        <p className="mt-1.5 max-w-[58ch] text-xs leading-relaxed text-[#7e7a72] line-clamp-1 transition-colors duration-200 group-hover:text-[#d5d1c7]/85 sm:text-sm lg:line-clamp-1">
                           {proj.description}
                         </p>
                       </button>

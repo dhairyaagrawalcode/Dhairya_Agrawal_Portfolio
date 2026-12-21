@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { getCFRankStyle } from "@/lib/codeforces";
@@ -9,6 +16,7 @@ import { SITE_CONFIG } from "@/data/portfolio";
 import { ActionBar } from "./ActionBar";
 import { ScrambleText } from "./ScrambleText";
 import { useSound } from "./SoundProvider";
+import { useHorizontalNav } from "./HorizontalStage";
 import type { CodeforcesData, Profile } from "@/types/portfolio";
 
 interface HeroSectionProps {
@@ -22,6 +30,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
   const [holdingField, setHoldingField] = useState(false);
   const [calloutIdx, setCalloutIdx] = useState(0);
   const { playHover, playClick, startBreathe, stopBreathe } = useSound();
+  const { isHorizontal } = useHorizontalNav();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -31,6 +40,29 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
   const lineOneX = useTransform(scrollYProgress, [0, 1], [0, -44]);
   const lineTwoX = useTransform(scrollYProgress, [0, 1], [0, 44]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.14]);
+
+  // Subtle 3D mouse-driven parallax depth on the hero stage
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const headlineShiftX = useSpring(mouseX, { stiffness: 110, damping: 24 });
+  const headlineShiftY = useSpring(mouseY, { stiffness: 110, damping: 24 });
+  const portraitShiftX = useTransform(headlineShiftX, (v) => -v * 0.7);
+  const portraitShiftY = useTransform(headlineShiftY, (v) => -v * 0.7);
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx * 14);
+    mouseY.set(ny * 10);
+  };
+
+  const handleHeroPointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   const callouts = useMemo(
     () => [
@@ -104,7 +136,11 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
       id="about"
       ref={sectionRef}
       onPointerDown={handleStagePointerDown}
-      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl scroll-mt-20 flex-col justify-between overflow-x-clip px-5 pt-10 pb-16 select-none sm:select-auto sm:px-8 sm:pt-14 sm:pb-24"
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
+      className={`relative mx-auto flex max-w-6xl scroll-mt-20 flex-col justify-between overflow-x-clip px-5 pt-10 pb-16 select-none sm:select-auto sm:px-8 sm:pt-14 sm:pb-24 ${
+        isHorizontal ? "min-h-[76dvh]" : "min-h-[calc(100dvh-4rem)]"
+      }`}
     >
       {/* Whisper-quiet top metadata row */}
       <motion.div
@@ -135,10 +171,10 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
 
       {/* Monumental Asymmetric Staggered Display Statement */}
       <motion.div
-        style={{ opacity: heroOpacity }}
+        style={{ opacity: heroOpacity, x: headlineShiftX, y: headlineShiftY }}
         animate={{ scale: holdingField ? 0.98 : 1 }}
         transition={{ type: "spring", stiffness: 220, damping: 24 }}
-        className="relative my-auto py-14 sm:py-20"
+        className="relative my-auto py-14 sm:py-20 will-change-transform"
       >
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.28em]">
           <p className="text-[#ffd900]/90">
@@ -221,18 +257,32 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
             aria-label="Scroll to 4-Year Arc"
             className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] transition-colors hover:text-[#ffd900] sm:inline-flex"
           >
-            <span>Scroll</span>
-            <motion.span
-              animate={{ y: [0, 4, 0] }}
-              transition={{
-                duration: 1.8,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="text-[#ffd900]"
-            >
-              ↓
-            </motion.span>
+            <span>{isHorizontal ? "Scroll Sideways" : "Scroll"}</span>
+            {isHorizontal ? (
+              <motion.span
+                animate={{ x: [0, 5, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="text-[#ffd900]"
+              >
+                →
+              </motion.span>
+            ) : (
+              <motion.span
+                animate={{ y: [0, 4, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="text-[#ffd900]"
+              >
+                ↓
+              </motion.span>
+            )}
           </motion.a>
         </div>
       </motion.div>
@@ -247,9 +297,10 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
         {/* Left: Interactive Portrait + Live CF Line */}
         <div className="flex items-center gap-5 lg:col-span-5">
           <motion.div
-            whileHover={{ scale: 1.04 }}
+            style={{ x: portraitShiftX, y: portraitShiftY }}
+            whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 320, damping: 22 }}
-            className="group/pic relative h-20 w-20 shrink-0 overflow-hidden border border-[#ffd900]/25 bg-[#0d0d0c] sm:h-24 sm:w-24"
+            className="group/pic relative h-20 w-20 shrink-0 overflow-hidden border border-[#ffd900]/25 bg-[#0d0d0c] will-change-transform sm:h-24 sm:w-24"
           >
             {photoUrl ? (
               <img

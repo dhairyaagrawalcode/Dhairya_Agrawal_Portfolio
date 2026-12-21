@@ -282,6 +282,30 @@ dialog.editorial-dialog::backdrop {
   }
 }
 
+/* Textured embossed halftone numerals for horizontal exhibition background */
+.watermark-textured {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 217, 0, 0.068) 0px,
+    rgba(255, 217, 0, 0.068) 2px,
+    rgba(213, 209, 199, 0.014) 2px,
+    rgba(213, 209, 199, 0.014) 6px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 217, 0, 0.05);
+}
+
+/* Compact vertical outer padding when sections render inside 100dvh horizontal panels */
+.horizontal-panel section {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-top-width: 0;
+}
+
 /* Subtle chromatic split during hero gravity pull */
 .chromatic-active {
   text-shadow:

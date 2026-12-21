@@ -164,11 +164,11 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-dashed border-[#d5d1c7]/[0.12] py-24 pb-28 sm:py-32 lg:py-40"
+      className="scroll-mt-20 py-24 pb-28 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Monumental Opening Statement */}
-        <div className="mb-16 max-w-3xl space-y-4">
+        <div className="mb-10 max-w-3xl space-y-3 lg:mb-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
             <ScrambleText text="05 / Get In Touch" duration={500} />
           </p>
@@ -215,19 +215,30 @@ export function ContactSection() {
                         setSelectedTopic(topic.label);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                      className={`relative inline-flex items-center gap-2 overflow-hidden px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#ffd900] font-semibold text-[#070707]"
+                          ? "font-semibold text-[#070707]"
                           : "bg-[#151411] text-[#8f8b82] hover:bg-[#1e1c16] hover:text-[#fffaeb]"
                       }`}
                     >
                       {active && (
+                        <motion.span
+                          layoutId="active-topic-chip"
+                          transition={{
+                            type: "spring",
+                            stiffness: 440,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 bg-[#ffd900]"
+                        />
+                      )}
+                      {active && (
                         <span
-                          className="h-1.5 w-1.5 bg-[#070707]"
+                          className="relative z-10 h-1.5 w-1.5 bg-[#070707]"
                           aria-hidden="true"
                         />
                       )}
-                      <span>{topic.label}</span>
+                      <span className="relative z-10">{topic.label}</span>
                     </motion.button>
                   );
                 })}
@@ -257,13 +268,24 @@ export function ContactSection() {
                         setSelectedTimeline(tl.label);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                      className={`relative inline-flex items-center gap-2 overflow-hidden px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#ffd900] font-semibold text-[#070707]"
+                          ? "font-semibold text-[#070707]"
                           : "bg-[#151411] text-[#8f8b82] hover:bg-[#1e1c16] hover:text-[#fffaeb]"
                       }`}
                     >
-                      <span>{tl.label}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="active-timeline-chip"
+                          transition={{
+                            type: "spring",
+                            stiffness: 440,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 bg-[#ffd900]"
+                        />
+                      )}
+                      <span className="relative z-10">{tl.label}</span>
                     </motion.button>
                   );
                 })}
@@ -426,7 +448,7 @@ export function ContactSection() {
                 <textarea
                   id="contact-message"
                   name="dispatch_note"
-                  rows={5}
+                  rows={4}
                   autoComplete="off"
                   required
                   value={formState.message}

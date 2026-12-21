@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MoveHorizontal, MoveVertical } from "lucide-react";
 import { NAV_LINKS, SOCIAL_LINKS } from "@/lib/constants";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { SocialIcon } from "./SocialIcon";
 import { useSound } from "./SoundProvider";
+import { useHorizontalNav } from "./HorizontalStage";
 import type { CodeforcesData } from "@/types/portfolio";
 
 interface NavbarProps {
@@ -18,6 +19,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const rankStyle = getCFRankStyle(codeforces.rating);
   const { playHover, playClick, playModalOpen, playModalClose } = useSound();
+  const { isDesktop, isHorizontal, toggleLayoutMode } = useHorizontalNav();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -77,26 +79,73 @@ export function Navbar({ name, codeforces }: NavbarProps) {
             <span className="truncate">{name}</span>
           </a>
 
-          {/* Center Spread Navigation — pure typography, zero boxes */}
-          <nav
-            aria-label="Primary"
-            className="hidden md:flex items-center gap-4 lg:gap-9 xl:gap-12"
-          >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onMouseEnter={() => playHover(1.02)}
-                onClick={() => playClick(1.05)}
-                className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e7a72] transition-colors duration-200 hover:text-[#fffaeb] lg:text-[11px] lg:tracking-[0.22em]"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+          {/* Center Spread Navigation — shown in vertical mode (tablet + desktop vertical); hidden in desktop horizontal mode */}
+          {!isHorizontal && (
+            <nav
+              aria-label="Primary"
+              className="hidden md:flex items-center gap-5 lg:gap-9 xl:gap-12"
+            >
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onMouseEnter={() => playHover(1.02)}
+                  onClick={() => playClick(1.05)}
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#7e7a72] transition-colors duration-200 hover:text-[#fffaeb] lg:text-[11px] lg:tracking-[0.22em]"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          )}
 
-          {/* Right Live Telemetry & Mobile Trigger */}
-          <div className="flex shrink-0 items-center gap-5">
+          {/* Right Live Telemetry, Desktop Scroll-Mode Toggle & Mobile Trigger */}
+          <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+            {isDesktop && (
+              <button
+                type="button"
+                onMouseEnter={() => playHover(1.08)}
+                onClick={() => {
+                  playClick(1.12);
+                  toggleLayoutMode();
+                }}
+                aria-label={
+                  isHorizontal
+                    ? "Switch to vertical scroll"
+                    : "Switch to horizontal scroll"
+                }
+                title={
+                  isHorizontal
+                    ? "Switch to vertical scroll"
+                    : "Switch to horizontal scroll"
+                }
+                className="hidden lg:inline-flex items-center gap-2 border border-[#d5d1c7]/[0.16] bg-[#0e0e0d]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#d5d1c7] backdrop-blur-md transition-colors hover:border-[#ffd900]/60 hover:text-[#ffd900] cursor-pointer outline-none"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={isHorizontal ? "horiz" : "vert"}
+                    initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-flex items-center"
+                  >
+                    {isHorizontal ? (
+                      <MoveHorizontal
+                        className="h-3 w-3 text-[#ffd900]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <MoveVertical
+                        className="h-3 w-3 text-[#ffd900]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+                <span>{isHorizontal ? "Horizontal" : "Vertical"}</span>
+              </button>
+            )}
             <a
               href={`https://codeforces.com/profile/${codeforces.handle}`}
               target="_blank"

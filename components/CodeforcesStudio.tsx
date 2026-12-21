@@ -66,9 +66,9 @@ export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
   return (
     <section
       id="submissions"
-      className="scroll-mt-20 border-t border-dashed border-[#d5d1c7]/[0.12] py-24 sm:py-32 lg:py-40"
+      className="scroll-mt-20 py-24 sm:py-32"
     >
-      <div className="mx-auto max-w-6xl space-y-14 px-5 sm:px-8">
+      <div className="mx-auto max-w-6xl space-y-10 px-5 sm:px-8 lg:space-y-8">
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div className="space-y-2.5">

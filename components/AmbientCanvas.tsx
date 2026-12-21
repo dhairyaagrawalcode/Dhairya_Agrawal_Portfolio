@@ -32,10 +32,27 @@ export function AmbientCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const pointer = { x: -9999, y: -9999, down: false };
-    let pulseRadius = 0;
-    let pulseAlpha = 0;
-    let pulseX = 0;
-    let pulseY = 0;
+    interface Ripple {
+      x: number;
+      y: number;
+      radius: number;
+      maxRadius: number;
+      alpha: number;
+      speed: number;
+    }
+    const ripples: Ripple[] = [];
+
+    const spawnRipple = (
+      x: number,
+      y: number,
+      maxRadius = 150,
+      alpha = 0.36,
+      speed = 6.5,
+    ) => {
+      if (prefersReducedMotion) return;
+      ripples.push({ x, y, radius: 6, maxRadius, alpha, speed });
+      if (ripples.length > 6) ripples.shift();
+    };
 
     const resize = () => {
       width = window.innerWidth;
@@ -67,14 +84,19 @@ export function AmbientCanvas() {
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw expanding release ripple ring
-      if (pulseAlpha > 0.01) {
-        pulseRadius += 9;
-        pulseAlpha *= 0.91;
-        ctx.strokeStyle = `rgba(255, 217, 0, ${pulseAlpha})`;
+      // Draw expanding golden sonar ripples
+      for (let r = ripples.length - 1; r >= 0; r--) {
+        const rp = ripples[r];
+        rp.radius += rp.speed;
+        rp.alpha *= 0.925;
+        if (rp.alpha <= 0.008 || rp.radius >= rp.maxRadius) {
+          ripples.splice(r, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(255, 217, 0, ${rp.alpha})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(pulseX, pulseY, pulseRadius, 0, Math.PI * 2);
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -162,6 +184,9 @@ export function AmbientCanvas() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      // Subtle click ripple anywhere on the page
+      spawnRipple(e.clientX, e.clientY, 130, 0.28, 5.5);
+
       // Only activate gravity pull on non-interactive canvas background or hero area
       const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, input, textarea, dialog")) return;
@@ -172,11 +197,8 @@ export function AmbientCanvas() {
 
     const onPointerUp = () => {
       if (pointer.down) {
-        // Radial kinetic burst on release
-        pulseX = pointer.x;
-        pulseY = pointer.y;
-        pulseRadius = 12;
-        pulseAlpha = 0.45;
+        // Larger radial kinetic burst on gravity release
+        spawnRipple(pointer.x, pointer.y, 260, 0.48, 8.5);
         for (const n of nodes) {
           const dx = n.x - pointer.x;
           const dy = n.y - pointer.y;

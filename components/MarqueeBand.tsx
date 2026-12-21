@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, useScroll, useVelocity, useSpring, useTransform } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { useSound } from "./SoundProvider";
 import type { CodeforcesData } from "@/types/portfolio";
@@ -12,6 +13,16 @@ interface MarqueeBandProps {
 export function MarqueeBand({ codeforces }: MarqueeBandProps) {
   const [paused, setPaused] = useState(false);
   const { playClick } = useSound();
+
+  // Scroll-velocity physical momentum skew & lateral nudge
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    damping: 40,
+    stiffness: 300,
+  });
+  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [-6, 0, 6]);
+  const shiftX = useTransform(smoothVelocity, [-1800, 0, 1800], [-24, 0, 24]);
 
   const items = [
     "Full-Stack Web Engineering",
@@ -42,12 +53,14 @@ export function MarqueeBand({ codeforces }: MarqueeBandProps) {
       data-paused={paused ? "true" : "false"}
       className="marquee-container relative flex items-center overflow-hidden border-y border-[#ffd900]/20 bg-[#ffd900]/[0.05] py-3.5 backdrop-blur-sm"
     >
-      <div className="marquee-track">
-        <div className="flex shrink-0 items-center">{renderSequence("a")}</div>
-        <div className="flex shrink-0 items-center" aria-hidden="true">
-          {renderSequence("b")}
+      <motion.div style={{ skewX, x: shiftX }} className="w-full will-change-transform">
+        <div className="marquee-track">
+          <div className="flex shrink-0 items-center">{renderSequence("a")}</div>
+          <div className="flex shrink-0 items-center" aria-hidden="true">
+            {renderSequence("b")}
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Minimalist WCAG 2.2.2 Pause/Play control */}
       <button

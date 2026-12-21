@@ -1,44 +1,13 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import { FOUR_YEAR_ROADMAP, SITE_CONFIG } from "@/data/portfolio";
 import { ScrambleText } from "./ScrambleText";
 import { useSound } from "./SoundProvider";
 
-function ScrollWord({
-  word,
-  progress,
-  range,
-  italic,
-}: {
-  word: string;
-  progress: MotionValue<number>;
-  range: [number, number];
-  italic?: boolean;
-}) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
-  return (
-    <motion.span
-      style={{ opacity }}
-      className={`mr-[0.25em] inline-block ${
-        italic ? "font-serif italic text-[#ffd900]" : "text-[#eae6dc]"
-      }`}
-    >
-      {word}
-    </motion.span>
-  );
-}
-
 export function FourYearArc() {
-  const containerRef = useRef<HTMLElement | null>(null);
   const { playHover } = useSound();
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 82%", "end 52%"],
-  });
-
-  const lineScale = useTransform(scrollYProgress, [0.1, 0.92], [0.02, 1]);
 
   const [leadPart = "", italicPart = ""] = SITE_CONFIG.statement.split("—");
   const leadWords = `${leadPart.trim()} —`.split(/\s+/);
@@ -51,11 +20,10 @@ export function FourYearArc() {
   return (
     <section
       id="chronicle"
-      ref={containerRef}
-      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32 lg:py-40"
+      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32"
     >
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
-        <div className="space-y-3 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-3 lg:col-span-4">
           <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#ffd900]/90">
             <ScrambleText text="01 / The 4-Year Arc" duration={520} />
           </p>
@@ -66,29 +34,38 @@ export function FourYearArc() {
           </p>
         </div>
 
-        <div className="space-y-16 lg:col-span-8">
-          {/* Word-by-word scroll-scrubbed editorial manifesto */}
-          <h2 className="text-xl font-normal leading-[1.35] tracking-[-0.02em] sm:text-3xl lg:text-[42px] lg:leading-[1.22]">
-            {allWords.map((item, i) => {
-              const start = (i / allWords.length) * 0.56;
-              const end = start + 0.14;
-              return (
-                <ScrollWord
-                  key={`${item.text}-${i}`}
-                  word={item.text}
-                  italic={item.italic}
-                  progress={scrollYProgress}
-                  range={[start, Math.min(end, 0.85)]}
-                />
-              );
-            })}
+        <div className="space-y-10 lg:col-span-8 lg:space-y-10">
+          {/* Staggered word-by-word editorial manifesto illumination */}
+          <h2 className="text-xl font-normal leading-[1.35] tracking-[-0.02em] sm:text-3xl lg:text-[36px] lg:leading-[1.22]">
+            {allWords.map((item, i) => (
+              <motion.span
+                key={`${item.text}-${i}`}
+                initial={{ opacity: 0.16, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.45,
+                  delay: Math.min(i * 0.025, 0.55),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className={`mr-[0.25em] inline-block ${
+                  item.italic ? "font-serif italic text-[#ffd900]" : "text-[#eae6dc]"
+                }`}
+              >
+                {item.text}
+              </motion.span>
+            ))}
           </h2>
 
-          {/* Unboxed Dashed-Rule Chapter Ledger with scroll-driven hairline */}
+          {/* Unboxed Dashed-Rule Chapter Ledger with self-drawing hairline */}
           <div className="space-y-2">
-            <div className="relative mb-6 h-px w-full bg-[#d5d1c7]/[0.1]">
+            <div className="relative mb-4 h-px w-full bg-[#d5d1c7]/[0.1]">
               <motion.div
-                style={{ scaleX: lineScale, transformOrigin: "left" }}
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: "left" }}
                 className="absolute inset-0 bg-gradient-to-r from-[#ffd900] to-[#fffaeb]"
               />
             </div>
@@ -107,7 +84,7 @@ export function FourYearArc() {
                   }}
                   onMouseEnter={() => playHover(0.95 + idx * 0.06)}
                   whileHover={{ x: 6 }}
-                  className={`grid grid-cols-1 gap-2 py-5 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6 ${
+                  className={`grid grid-cols-1 gap-2 py-4 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6 ${
                     chapter.status === "active"
                       ? "border-l-2 border-l-[#ffd900] bg-[#ffd900]/[0.05] px-3 sm:-mx-3"
                       : "hover:bg-[#ffd900]/[0.025] sm:hover:-mx-3 sm:hover:px-3"

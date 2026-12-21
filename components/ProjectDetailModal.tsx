@@ -76,42 +76,48 @@ export function ProjectDetailModal({
     onClose();
   }, [onClose]);
 
-  // Bulletproof background page scroll lock while modal is open (position: fixed prevents wheel/touch scroll)
+  // Lock background scroll WITHOUT changing window.scrollY (keeps horizontal exhibition locked in place!)
   useEffect(() => {
     if (!renderedProject) return;
 
     const html = document.documentElement;
     const body = document.body;
-    const scrollY = window.scrollY;
-    const scrollbarWidth = window.innerWidth - html.clientWidth;
-
-    const prevBodyPosition = body.style.position;
-    const prevBodyTop = body.style.top;
-    const prevBodyLeft = body.style.left;
-    const prevBodyRight = body.style.right;
-    const prevBodyWidth = body.style.width;
+    const prevHtmlOverflow = html.style.overflow;
     const prevBodyOverflow = body.style.overflow;
-    const prevBodyPaddingRight = body.style.paddingRight;
 
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
+    html.style.overflow = "hidden";
     body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      body.style.paddingRight = `${scrollbarWidth}px`;
-    }
+
+    const preventBackgroundScroll = (e: WheelEvent | TouchEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        e.preventDefault();
+        return;
+      }
+      const scrollContainer = dialog.querySelector<HTMLElement>(
+        "[data-modal-scroll]",
+      );
+      const target = e.target as Node | null;
+      if (!scrollContainer || !target || !scrollContainer.contains(target)) {
+        e.preventDefault();
+        return;
+      }
+      // Allow scrolling inside the modal ONLY if its own content overflows
+      if (scrollContainer.scrollHeight <= scrollContainer.clientHeight) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener("wheel", preventBackgroundScroll, { passive: false });
+    window.addEventListener("touchmove", preventBackgroundScroll, {
+      passive: false,
+    });
 
     return () => {
-      body.style.position = prevBodyPosition;
-      body.style.top = prevBodyTop;
-      body.style.left = prevBodyLeft;
-      body.style.right = prevBodyRight;
-      body.style.width = prevBodyWidth;
+      html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
-      body.style.paddingRight = prevBodyPaddingRight;
-      window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+      window.removeEventListener("wheel", preventBackgroundScroll);
+      window.removeEventListener("touchmove", preventBackgroundScroll);
     };
   }, [renderedProject]);
 
@@ -224,6 +230,7 @@ export function ProjectDetailModal({
               duration: 0.38,
               ease: [0.22, 1, 0.36, 1],
             }}
+            data-modal-scroll
             className="relative flex max-h-[92dvh] flex-col overflow-y-auto overscroll-contain border border-[#ffd900]/[0.24] bg-[#070707] shadow-[0_48px_140px_-24px_rgba(0,0,0,0.98)]"
           >
             {/* Animated Golden Top Accent Sweep */}

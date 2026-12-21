@@ -15,6 +15,8 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
   const [progress, setProgress] = useState(0);
   const { unlock, playClick } = useSound();
 
+  const unlockOverflowRef = React.useRef<(() => void) | null>(null);
+
   useEffect(() => {
     // Ensure page is pinned to the top while the welcome animation runs
     if ("scrollRestoration" in window.history) {
@@ -39,18 +41,26 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    const unlockAndClose = () => {
-      setVisible(false);
-      document.body.style.overflow = previousOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    };
-
+    let closed = false;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         unlockAndClose();
       }
     };
+
+    const unlockAndClose = () => {
+      if (closed) return;
+      closed = true;
+      cancelAnimationFrame(frameId);
+      if (closeTimeout) clearTimeout(closeTimeout);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      setVisible(false);
+    };
+
+    unlockOverflowRef.current = unlockAndClose;
     window.addEventListener("keydown", handleKeyDown);
 
     const start = performance.now();
@@ -109,7 +119,11 @@ export function IntroOverlay({ name, handle }: IntroOverlayProps) {
               onClick={() => {
                 unlock();
                 playClick(1.1);
-                setVisible(false);
+                if (unlockOverflowRef.current) {
+                  unlockOverflowRef.current();
+                } else {
+                  setVisible(false);
+                }
               }}
               className="text-[#7e7a72] transition-colors hover:text-[#fffaeb] cursor-pointer"
             >
