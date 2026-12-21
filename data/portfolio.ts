@@ -48,34 +48,34 @@ export interface ProjectCaseNotes {
 export const PROJECT_CASE_NOTES: Record<string, ProjectCaseNotes> = {
   monodot: {
     category: "Web App",
-    tagline: "Daily Codeforces practice planner and visual DSA topic roadmap.",
+    tagline: "Daily Codeforces practice planner, 14-topic CP roadmap & Gemini hint assistant.",
     problem:
       "Practicing competitive programming consistently is hard when problems are scattered and study plans aren't tailored to your current Codeforces rating.",
     built:
-      "Built the Next.js & TypeScript web app with a visual CP topic roadmap, personalized daily practice queues, an in-app code scratchpad, and API-assisted hint/complexity feedback.",
+      "Built a Next.js & TypeScript practice app with a 14-topic beginner CP roadmap (0–1900 rating), live Codeforces API progress charts, and Gemini API routes (/api/chat, /api/optimize) for non-spoiler hints and time/space complexity suggestions.",
     outcome:
-      "Used daily for my own Codeforces prep; structured 80+ solved problems into repeatable topic drills. (Private repo — live walkthrough available on request.)",
-    techOverride: ["Next.js", "TypeScript", "Tailwind CSS", "Codeforces API"],
+      "Used daily for personal Codeforces prep alongside live rating/submission tracking. (In progress · private repo.)",
+    techOverride: ["Next.js", "TypeScript", "Gemini API", "Supabase"],
   },
   "newton portal hub": {
     category: "Chrome Extension",
-    tagline: "Attendance tracker, bunk calculator, and study tasks for Newton School.",
+    tagline: "Attendance tracker, 75% bunk calculator, and study tasks for Newton School.",
     problem:
       "Newton School students had to manually calculate whether they were safe above the 75% attendance cutoff or how many classes they needed to recover.",
     built:
-      "Built a Manifest V3 Chrome extension that auto-syncs live attendance from my.newtonschool.co, calculates exact safe bunks, simulates +1 attend/miss scenarios, injects target badges into portal cards, and saves study tasks offline in Chrome Storage.",
+      "Built a Manifest V3 Chrome extension that auto-syncs live attendance from my.newtonschool.co, calculates exact safe bunks, simulates +1 attend/miss scenarios, and includes a subject-wise study task list and focus timer offline via Chrome Storage.",
     outcome:
-      "Adopted by classmates at Newton School of Technology for daily attendance tracking and coursework checklists.",
+      "100+ GitHub clones across Newton School student batches for daily attendance tracking and coursework checklists.",
   },
   peergrid: {
     category: "Full-Stack",
-    tagline: "Student project showcase and peer community built with Next.js & Supabase.",
+    tagline: "Campus student network connecting Newton School peers across 4 campuses.",
     problem:
-      "College students lacked a focused space to share coding projects, track learning streaks, and connect with peers building similar things on campus.",
+      "Students across different campuses lacked a focused place to discover peers by campus, skills, and project interests.",
     built:
-      "Built the full-stack Next.js frontend and Supabase Postgres/Auth backend with project showcase feeds, student profiles, and responsive animations.",
+      "Built a mobile-friendly Next.js, TypeScript & Supabase web app supporting email sign-in, student profiles, following peers, and sharing project posts and collaboration calls.",
     outcome:
-      "Shipped end-to-end authentication, database schema, and live Vercel deployment as an early full-stack milestone.",
+      "Connecting Newton School of Technology students across 4 campuses with end-to-end Supabase auth and Postgres workflows.",
   },
   canvashub: {
     category: "Full-Stack",
