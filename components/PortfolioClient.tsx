@@ -24,6 +24,7 @@ import { BackgroundSection } from "./BackgroundSection";
 import { ContactSection } from "./ContactSection";
 import { Footer } from "./Footer";
 import { HorizontalStageProvider } from "./HorizontalStage";
+import { SITE_CONFIG } from "@/data/portfolio";
 import type { PortfolioData } from "@/types/portfolio";
 
 interface PortfolioClientProps {
@@ -32,6 +33,11 @@ interface PortfolioClientProps {
 
 export function PortfolioClient({ data }: PortfolioClientProps) {
   const displayName = data.profile?.name || "Dhairya Agrawal";
+  const rawResumeUrl = data.profile?.resume_url?.trim();
+  const resumeUrl =
+    rawResumeUrl && /^(\/|https?:\/\/)/i.test(rawResumeUrl)
+      ? rawResumeUrl
+      : SITE_CONFIG.resumeUrl;
 
   // Smooth warm amber cursor spotlight following pointer
   const rawX = useMotionValue(-600);
@@ -58,7 +64,11 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
       id: "about",
       content: (
         <>
-          <HeroSection profile={data.profile} codeforces={data.codeforces} />
+          <HeroSection
+            profile={data.profile}
+            codeforces={data.codeforces}
+            resumeUrl={resumeUrl}
+          />
           <div className="in-[.horizontal-panel]:hidden">
             <MarqueeBand codeforces={data.codeforces} />
           </div>
@@ -135,7 +145,13 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           {/* Vertical by default for immediate recruiter access; optional Horizontal mode on desktop */}
           <HorizontalStageProvider
             panels={panels}
-            header={<Navbar name={displayName} codeforces={data.codeforces} />}
+            header={
+              <Navbar
+                name={displayName}
+                codeforces={data.codeforces}
+                resumeUrl={resumeUrl}
+              />
+            }
             footer={<Footer name={displayName} />}
           />
 

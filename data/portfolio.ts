@@ -12,8 +12,8 @@ import type {
  * ============================================================================
  * Edit this file anytime over the next 4 years to add new projects, skills,
  * internships, hackathons, or milestones — OR keep managing them in Supabase.
- * Place your latest resume PDF at `public/resume.pdf` so the Resume buttons
- * open it directly.
+ * Set `resume_url` in your Supabase `profile` table to update your resume
+ * anytime without committing; `public/resume.pdf` is used as a fallback.
  */
 
 export const SITE_CONFIG = {
@@ -139,6 +139,7 @@ export const FALLBACK_PROFILE: Profile = {
   college: "Newton School of Technology",
   timeline_start: "August 2026",
   photo_url: null,
+  resume_url: null,
 };
 
 /**

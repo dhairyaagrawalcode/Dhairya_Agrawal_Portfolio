@@ -12,6 +12,7 @@ export interface Profile {
   college: string;
   timeline_start: string;
   photo_url?: string | null;
+  resume_url?: string | null;
 }
 
 // Timeline entry from Supabase `journey_timeline` table

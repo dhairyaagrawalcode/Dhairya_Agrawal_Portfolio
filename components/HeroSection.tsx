@@ -27,9 +27,14 @@ import type { CodeforcesData, Profile } from "@/types/portfolio";
 interface HeroSectionProps {
   profile: Profile | null;
   codeforces: CodeforcesData;
+  resumeUrl?: string;
 }
 
-export function HeroSection({ profile, codeforces }: HeroSectionProps) {
+export function HeroSection({
+  profile,
+  codeforces,
+  resumeUrl = SITE_CONFIG.resumeUrl,
+}: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [istTime, setIstTime] = useState<string>("");
   const [holdingField, setHoldingField] = useState(false);
@@ -324,7 +329,7 @@ export function HeroSection({ profile, codeforces }: HeroSectionProps) {
             </ActionBar>
 
             <ActionBar
-              href={SITE_CONFIG.resumeUrl}
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               arrow="up-right"

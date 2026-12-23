@@ -20,9 +20,14 @@ import type { CodeforcesData } from "@/types/portfolio";
 interface NavbarProps {
   name: string;
   codeforces: CodeforcesData;
+  resumeUrl?: string;
 }
 
-export function Navbar({ name, codeforces }: NavbarProps) {
+export function Navbar({
+  name,
+  codeforces,
+  resumeUrl = SITE_CONFIG.resumeUrl,
+}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const rankStyle = getCFRankStyle(codeforces.rating);
   const { playHover, playClick, playModalOpen, playModalClose } = useSound();
@@ -252,7 +257,7 @@ export function Navbar({ name, codeforces }: NavbarProps) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-6 font-mono text-xs uppercase tracking-[0.16em] text-[#b4b0a6]">
               <a
-                href={SITE_CONFIG.resumeUrl}
+                href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-[#ffd900]/50 bg-[#ffd900]/10 px-3 py-1.5 text-[#ffd900]"
