@@ -78,6 +78,11 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   const activeIndexLabel =
     selectedIdx !== null ? String(selectedIdx + 1).padStart(2, "0") : "";
 
+  const openProject = (idx: number) => {
+    playModalOpen();
+    setSelectedIdx(idx);
+  };
+
   return (
     <section id="projects" className="scroll-mt-20 py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -152,8 +157,11 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     setHoveredIdx(idx);
                     playHover(0.95 + idx * 0.08);
                   }}
-                  data-cursor-label="DETAILS"
-                  className={`group relative transition-all duration-300 ${
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a, button")) return;
+                    openProject(idx);
+                  }}
+                  className={`group relative cursor-pointer transition-all duration-300 ${
                     isHorizontal ? "py-3" : "py-6 sm:py-7"
                   } ${
                     isDimmed
@@ -193,10 +201,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     <div className="md:col-span-7">
                       <button
                         type="button"
-                        onClick={() => {
-                          playModalOpen();
-                          setSelectedIdx(idx);
-                        }}
+                        onClick={() => openProject(idx)}
                         className="block w-full text-left outline-none cursor-pointer"
                       >
                         <h3
@@ -224,10 +229,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     <div className="flex flex-wrap items-center gap-4 pt-1 md:col-span-3 md:justify-end md:pt-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          playModalOpen();
-                          setSelectedIdx(idx);
-                        }}
+                        onClick={() => openProject(idx)}
                         className="font-mono text-xs uppercase tracking-[0.16em] text-[#eae6dc] transition-colors hover:text-[#ffd900] cursor-pointer outline-none"
                       >
                         [Case Study]
@@ -238,7 +240,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                           href={proj.resolvedLiveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => playClick(1.12)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playClick(1.12);
+                          }}
                           className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.14em] text-[#ffd900] transition-opacity hover:opacity-80"
                         >
                           <span>Demo</span>
@@ -251,7 +256,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                           href={proj.git_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => playClick(1.1)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playClick(1.1);
+                          }}
                           aria-label={`View ${proj.title} source on GitHub`}
                           className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.14em] text-[#b4b0a6] transition-colors hover:text-[#fffaeb]"
                         >

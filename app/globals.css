@@ -57,22 +57,18 @@ textarea,
   color: #070707;
 }
 
-/* Editorial scrollbar */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+/* Hide scrollbars globally while keeping scrolling functional */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-::-webkit-scrollbar-track {
-  background: #070707;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #232220;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3f3d38;
+@supports not (scrollbar-width: none) {
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
 
 /* Organic analog film grain + subtle warm architectural grid */
