@@ -1,3 +1,9 @@
+/**
+ * Home Page Server Component (`app/page.tsx`)
+ * Runs on the server for every request (`force-dynamic`) to fetch live portfolio
+ * content from Supabase and live competitive programming stats from Codeforces
+ * in parallel, with graceful local fallbacks if any external service is unavailable.
+ */
 import React from "react";
 import { supabase } from "@/lib/supabase";
 import { fetchCodeforcesData, CF_HANDLE } from "@/lib/codeforces";
@@ -11,8 +17,13 @@ import {
 import { PortfolioClient } from "@/components/PortfolioClient";
 import type { PortfolioData } from "@/types/portfolio";
 
+// Disable static caching so Supabase updates and Codeforces ratings appear fresh
 export const dynamic = "force-dynamic";
 
+/**
+ * Fetches all portfolio tables from Supabase and Codeforces API concurrently
+ * using Promise.all, merging remote database rows with optional local config.
+ */
 async function getPortfolioData(): Promise<PortfolioData> {
   const [supabaseData, codeforces] = await Promise.all([
     (async () => {
@@ -62,6 +73,7 @@ async function getPortfolioData(): Promise<PortfolioData> {
   };
 }
 
+// Entry point: fetches aggregated server data and hands it to the interactive client shell
 export default async function HomePage() {
   const data = await getPortfolioData();
   return <PortfolioClient data={data} />;

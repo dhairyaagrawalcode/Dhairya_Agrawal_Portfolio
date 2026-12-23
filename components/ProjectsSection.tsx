@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Selected Projects Index (`components/ProjectsSection.tsx`)
+ * Enriches Supabase `real_projects` rows with structured case-study metadata
+ * (problem, what was built, outcome, live demo/screenshot), renders a scannable
+ * focus-dimmed index, and opens `ProjectDetailModal` on selection.
+ */
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, ExternalLink } from "lucide-react";

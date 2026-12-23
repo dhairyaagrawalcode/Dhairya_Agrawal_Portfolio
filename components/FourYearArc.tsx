@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * About & 4-Year College Roadmap (`components/FourYearArc.tsx`)
+ * Displays a staggered word-by-word personal statement followed by a 4-year
+ * B.Tech roadmap (2026–2030) highlighting the currently active academic year.
+ */
 import React from "react";
 import { motion } from "framer-motion";
 import { FOUR_YEAR_ROADMAP, SITE_CONFIG } from "@/data/portfolio";

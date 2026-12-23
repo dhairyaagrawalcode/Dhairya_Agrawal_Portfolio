@@ -1,3 +1,9 @@
+/**
+ * Codeforces API Integration (`lib/codeforces.ts`)
+ * Fetches live user rating, contest history, and recent accepted submissions
+ * from the public Codeforces REST API with a 5-second timeout, 1-hour ISR
+ * revalidation, and safe offline fallbacks.
+ */
 import type {
   CodeforcesData,
   CFRatingPoint,
@@ -13,6 +19,7 @@ export interface CFRankStyle {
   hex: string;
 }
 
+// Maps a numeric Codeforces rating to its official rank title and UI color tokens
 export function getCFRankStyle(rating: number | null | undefined): CFRankStyle {
   if (rating == null || rating < 1200) {
     return {
@@ -93,6 +100,7 @@ const FALLBACK_CF: CodeforcesData = {
   isLive: false,
 };
 
+// Fetches user profile, contest rating history, and last 200 submissions in parallel
 export async function fetchCodeforcesData(
   handle: string = CF_HANDLE,
 ): Promise<CodeforcesData> {
@@ -145,6 +153,7 @@ export async function fetchCodeforcesData(
           }))
         : [];
 
+    // Deduplicate accepted problems, count frequent algorithm tags, and extract latest 6 ACs
     const solvedSet = new Set<string>();
     const tagCounts = new Map<string, number>();
     const recentAccepted: CFSubmissionItem[] = [];

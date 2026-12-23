@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * Hero Section (`components/HeroSection.tsx`)
+ * Opening above-the-fold introduction featuring live IST clock, scroll-split
+ * display typography with subtle 3D pointer parallax, interactive void-pull
+ * gesture, portrait + live Codeforces rating badge, bio, and primary CTAs
+ * (View Projects, Resume PDF, Contact).
+ */
 import React, { useEffect, useRef, useState } from "react";
 import {
   motion,

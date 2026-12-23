@@ -1,5 +1,13 @@
 "use client";
 
+/**
+ * Interactive Contact Section (`components/ContactSection.tsx`)
+ * Combines two contact paths:
+ * 1. Left column: Topic & Timeline chip selectors that dynamically pre-fill a
+ *    `mailto:` draft alongside a one-click Copy Email action bar.
+ * 2. Right column: Direct message form that validates inputs, inserts records
+ *    into Supabase (`contacts` table), and plays a flying paper-plane dispatch animation.
+ */
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {

@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Codeforces Practice & Telemetry (`components/CodeforcesStudio.tsx`)
+ * Displays live Codeforces rating, rated contests, solved problem count (with
+ * scroll-triggered count-up animations), interactive contest rating curve
+ * (`RatingGraph`), frequent algorithm tags, and recent accepted submissions.
+ */
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";

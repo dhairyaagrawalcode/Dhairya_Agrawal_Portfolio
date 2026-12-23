@@ -1,3 +1,8 @@
+/**
+ * Site Footer (`components/Footer.tsx`)
+ * Minimal colophon displaying copyright year, college graduation window,
+ * and external social links in vertical scroll mode.
+ */
 import React from "react";
 import { SOCIAL_LINKS } from "@/lib/constants";
 

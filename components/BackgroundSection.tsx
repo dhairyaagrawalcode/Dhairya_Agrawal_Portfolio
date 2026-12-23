@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * Skills & Experience Section (`components/BackgroundSection.tsx`)
+ * Tabbed overview defaulting to `Skills & Stack`, which classifies skills into
+ * Languages, Web & Frameworks, and Tools & Backend and automatically links each
+ * skill to matching portfolio projects, alongside a scroll-illuminated Experience
+ * timeline and optional Milestones tab.
+ */
 import React, { useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { MaskedLine } from "./ScrollReveal";

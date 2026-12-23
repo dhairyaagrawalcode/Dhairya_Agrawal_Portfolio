@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Sound Toggle Control (`components/SoundToggle.tsx`)
+ * Compact desktop perimeter button with an animated 4-bar equalizer indicator
+ * allowing visitors to opt in/out of synthesized UI sound effects.
+ */
 import React from "react";
 import { useSound } from "./SoundProvider";
 

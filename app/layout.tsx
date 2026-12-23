@@ -1,9 +1,15 @@
+/**
+ * Root Layout (`app/layout.tsx`)
+ * Configures Google Fonts (Geist Sans, Geist Mono, Instrument Serif),
+ * SEO/OpenGraph metadata, dark viewport theme, and Vercel Analytics.
+ */
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
+// Load primary sans-serif, monospace (for telemetry/labels), and italic serif display fonts
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -21,6 +27,7 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
+// Global SEO & OpenGraph metadata for search engines and link previews
 export const metadata: Metadata = {
   title: "Dhairya Agrawal — CS Student, Web Developer & Competitive Programmer",
   description:
@@ -38,6 +45,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// Wraps every route in the application with font CSS variables and dark theme styling
 export default function RootLayout({
   children,
 }: Readonly<{

@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Interactive Constellation Canvas (`components/AmbientCanvas.tsx`)
+ * Desktop-only (`>= 1024px`) HTML5 2D canvas rendering a drifting algorithmic
+ * node graph that reacts to pointer proximity, pulls nodes inward when holding
+ * pointer down, and spawns expanding golden sonar ripples on click.
+ */
 import React, { useEffect, useRef, useState } from "react";
 
 interface NodePoint {

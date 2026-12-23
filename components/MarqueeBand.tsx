@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Momentum Marquee Strip (`components/MarqueeBand.tsx`)
+ * Infinite CSS compositor-only ticker highlighting core focus areas, enhanced
+ * with scroll-velocity horizontal skew/shift and a WCAG-compliant Pause/Play control.
+ */
 import React, { useState } from "react";
 import { motion, useScroll, useVelocity, useSpring, useTransform } from "framer-motion";
 import { Pause, Play } from "lucide-react";

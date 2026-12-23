@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * Dual-Mode Layout Stage (`components/HorizontalStage.tsx`)
+ * Orchestrates Vertical (default, mobile/tablet + optional desktop) and
+ * Horizontal Exhibition (optional desktop mode) scrolling. In Horizontal mode,
+ * maps native vertical scroll progress through a damped Framer Motion spring
+ * to translate a 6-panel 100vw track sideways without breaking native scroll inertia.
+ */
 import React, {
   createContext,
   useCallback,

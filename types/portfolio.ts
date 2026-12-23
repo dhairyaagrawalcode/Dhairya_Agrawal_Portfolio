@@ -1,3 +1,10 @@
+/**
+ * TypeScript Data Contracts (`types/portfolio.ts`)
+ * Defines shared interfaces for Supabase database tables (Profile, JourneyItem,
+ * MilestoneItem, TechItem, ProjectItem) and Codeforces API responses.
+ */
+
+// User profile row stored in Supabase `profile` table
 export interface Profile {
   id?: string | number;
   name: string;
@@ -7,6 +14,7 @@ export interface Profile {
   photo_url?: string | null;
 }
 
+// Timeline entry from Supabase `journey_timeline` table
 export interface JourneyItem {
   id?: string | number;
   period: string;
@@ -32,6 +40,7 @@ export interface TechItem {
   sort_order?: number;
 }
 
+// Project record from Supabase `real_projects` table (enriched with optional case-study fields)
 export interface ProjectItem {
   id?: string | number;
   title: string;
@@ -69,6 +78,7 @@ export interface CFSubmissionItem {
   url: string;
 }
 
+// Aggregated Codeforces stats returned by `fetchCodeforcesData`
 export interface CodeforcesData {
   handle: string;
   rating: number | null;
@@ -84,6 +94,7 @@ export interface CodeforcesData {
   isLive: boolean;
 }
 
+// Complete server-side payload passed from `app/page.tsx` to `PortfolioClient`
 export interface PortfolioData {
   profile: Profile | null;
   journey: JourneyItem[];

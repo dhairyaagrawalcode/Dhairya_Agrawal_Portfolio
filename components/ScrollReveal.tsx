@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Scroll Reveal Primitives (`components/ScrollReveal.tsx`)
+ * Reusable Framer Motion wrappers (`RevealOnScroll` fade-up and `MaskedLine`
+ * overflow-clip slide-up) triggered once when elements enter the viewport.
+ */
 import React, { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 

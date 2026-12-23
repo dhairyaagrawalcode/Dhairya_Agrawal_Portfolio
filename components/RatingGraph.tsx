@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Interactive SVG Rating Graph (`components/RatingGraph.tsx`)
+ * Plots Codeforces contest rating history using an animated SVG path (`pathLength`),
+ * tier threshold guidelines, interactive hover crosshair, contest delta readout,
+ * and pitch-mapped Web Audio feedback as the user sweeps across contests.
+ */
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useSound } from "./SoundProvider";

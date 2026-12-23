@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * React Sound Context Provider (`components/SoundProvider.tsx`)
+ * Exposes opt-in procedural Web Audio controls (`enabled`, `toggle`, and tactile
+ * sound triggers) to all client components via `useSound()`. Defaults to OFF
+ * for a quiet first impression and unlocks AudioContext on user gesture.
+ */
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { soundEngine } from "@/lib/sound";
 

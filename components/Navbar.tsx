@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Fixed Top Navigation & Mobile Drawer (`components/Navbar.tsx`)
+ * Displays brand identity, section anchor links (in vertical mode), live
+ * Codeforces rating badge, desktop Horizontal/Vertical mode toggle, and a
+ * full-screen accessible sliding navigation drawer on mobile screens.
+ */
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, FileText, MoveHorizontal, MoveVertical } from "lucide-react";

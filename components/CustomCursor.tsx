@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Custom Editorial Cursor (`components/CustomCursor.tsx`)
+ * Renders a subtle ring-and-dot pointer (`mix-blend-difference`) plus contextual
+ * micro-labels (`data-cursor-label`) on fine-pointer desktop devices only.
+ * Automatically disabled on touch devices and when `prefers-reduced-motion` is set.
+ */
 import React, { useEffect, useRef, useState } from "react";
 
 export function CustomCursor() {

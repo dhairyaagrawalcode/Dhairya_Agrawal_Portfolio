@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Self-Drawing Section Divider (`components/EditorialDivider.tsx`)
+ * Horizontal golden-to-bone hairline that animates left-to-right (`scaleX: 0 -> 1`)
+ * once as it enters the viewport in vertical scroll mode.
+ */
 import React from "react";
 import { motion } from "framer-motion";
 

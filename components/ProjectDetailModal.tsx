@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * Project Case-Study Modal (`components/ProjectDetailModal.tsx`)
+ * Accessible native `<dialog>` overlay presenting each project's Problem Solved,
+ * What I Built, Result & Outcome, tech stack, and Live Demo / GitHub actions.
+ * Supports animated open/close, Prev/Next keyboard (`ArrowLeft`/`ArrowRight`)
+ * browsing, `Escape`/backdrop dismissal, and non-jumping background scroll lock.
+ */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";

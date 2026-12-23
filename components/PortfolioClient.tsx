@@ -1,11 +1,19 @@
 "use client";
 
+/**
+ * Portfolio Client Shell (`components/PortfolioClient.tsx`)
+ * Top-level client boundary that wraps the entire app in Framer Motion's
+ * reduced-motion config and SoundProvider, renders global atmospheric layers
+ * (grid, film grain, cursor spotlight, particle canvas, custom cursor),
+ * and passes the 6 ordered portfolio sections into `HorizontalStageProvider`.
+ */
 import React, { useEffect } from "react";
 import { MotionConfig, motion, useMotionValue, useSpring } from "framer-motion";
 import { SoundProvider } from "./SoundProvider";
 import { SoundToggle } from "./SoundToggle";
 import { AmbientCanvas } from "./AmbientCanvas";
 import { CustomCursor } from "./CustomCursor";
+import { IntroOverlay } from "./IntroOverlay";
 import { Navbar } from "./Navbar";
 import { HeroSection } from "./HeroSection";
 import { MarqueeBand } from "./MarqueeBand";
@@ -120,6 +128,9 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
           <div className="fixed right-3 bottom-3 z-40 sm:right-8 sm:bottom-5">
             <SoundToggle className="border border-[#d5d1c7]/[0.16] bg-[#070707]/90 px-2.5 py-1.5 backdrop-blur-md sm:px-3" />
           </div>
+
+          {/* Cinematic starting welcome curtain */}
+          <IntroOverlay name={displayName} handle={data.codeforces.handle} />
 
           {/* Vertical by default for immediate recruiter access; optional Horizontal mode on desktop */}
           <HorizontalStageProvider

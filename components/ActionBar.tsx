@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Signature Frosted Action Bar (`components/ActionBar.tsx`)
+ * Polymorphic CTA component (`<a>` or `<button>`) featuring a sharp 0px-radius
+ * left-accented frame, smooth CSS left-to-right fill wipe on hover, Framer Motion
+ * magnetic pointer pull, and optional Web Audio hover/click feedback.
+ */
 import React, { useRef } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ArrowDownRight } from "lucide-react";

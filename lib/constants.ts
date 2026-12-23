@@ -1,3 +1,7 @@
+/**
+ * Global Navigation & Social Constants (`lib/constants.ts`)
+ * Single source of truth for external social profiles and top-level section anchors.
+ */
 export interface SocialLinkItem {
   id: "github" | "linkedin" | "codeforces" | "youtube" | "twitter" | "instagram";
   name: string;
@@ -58,6 +62,7 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   },
 ];
 
+// Primary section anchors rendered in Navbar and mobile navigation drawer
 export const NAV_LINKS = [
   { label: "Projects", href: "#projects" },
   { label: "Codeforces", href: "#submissions" },

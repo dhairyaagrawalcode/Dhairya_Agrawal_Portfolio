@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Block-Glyph Scramble Text (`components/ScrambleText.tsx`)
+ * Reveals text by decoding block glyphs (`░▒▓`) into final characters over a
+ * short `requestAnimationFrame` timeline; renders static text immediately when
+ * `prefers-reduced-motion` is enabled.
+ */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 
