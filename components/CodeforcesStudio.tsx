@@ -1,121 +1,270 @@
 "use client";
 
-import React from "react";
+/**
+ * Codeforces Practice & Telemetry (`components/CodeforcesStudio.tsx`)
+ * Displays live Codeforces rating, rated contests, solved problem count (with
+ * scroll-triggered count-up animations), interactive contest rating curve
+ * (`RatingGraph`), frequent algorithm tags, and recent accepted submissions.
+ */
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { getCFRankStyle } from "@/lib/codeforces";
 import { RatingGraph } from "./RatingGraph";
+import { MaskedLine } from "./ScrollReveal";
+import { ActionBar } from "./ActionBar";
+import { useSound } from "./SoundProvider";
 import type { CodeforcesData } from "@/types/portfolio";
 
 interface CodeforcesStudioProps {
   codeforces: CodeforcesData;
 }
 
+function AnimatedNumber({
+  value,
+  suffix = "",
+}: {
+  value: number | null;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const [display, setDisplay] = useState<number>(value ?? 0);
+
+  useEffect(() => {
+    if (!inView || value === null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 900;
+
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(eased * value));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [inView, value]);
+
+  if (value === null) return <span>—</span>;
+  return (
+    <span ref={ref}>
+      {display}
+      {suffix}
+    </span>
+  );
+}
+
 export function CodeforcesStudio({ codeforces }: CodeforcesStudioProps) {
   const rankStyle = getCFRankStyle(codeforces.rating);
+  const maxRankStyle = getCFRankStyle(codeforces.maxRating);
+  const { playHover, playClick } = useSound();
 
   return (
-    <section id="submissions" className="border-b border-zinc-800 py-16">
-      <div className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-wider text-yellow-400">
-            Codeforces
-          </p>
-          <h2 className="mt-1 text-3xl font-bold text-white">
-            Competitive Programming
-          </h2>
-        </div>
-        <a
-          href={`https://codeforces.com/profile/${codeforces.handle}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-zinc-400 underline hover:text-white"
-        >
-          cf/{codeforces.handle}
-        </a>
-      </div>
+    <section
+      id="submissions"
+      className="scroll-mt-20 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl space-y-10 px-5 sm:px-8 lg:space-y-8">
+        {/* Section Header */}
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div className="space-y-2.5">
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#ffd900]">
+              02 / Codeforces
+            </p>
+            <MaskedLine>
+              <h2 className="text-3xl font-semibold tracking-[-0.035em] text-[#fffaeb] sm:text-5xl">
+                Codeforces{" "}
+                <span className="font-serif italic font-normal tracking-normal text-[#ffd900]">
+                  Practice
+                </span>
+              </h2>
+            </MaskedLine>
+          </div>
 
-      {/* Simple Stats Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
-          <p className="text-xs uppercase text-zinc-400">Rating</p>
-          <p className={`mt-1 text-3xl font-bold ${rankStyle.textClass}`}>
-            {codeforces.rating ?? "—"}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Max: {codeforces.maxRating ?? "—"}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
-          <p className="text-xs uppercase text-zinc-400">Contests</p>
-          <p className="mt-1 text-3xl font-bold text-white">
-            {codeforces.contestsCount || "—"}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">Rated contests</p>
+          <ActionBar
+            href={`https://codeforces.com/profile/${codeforces.handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            arrow="up-right"
+            className="shrink-0 self-start sm:self-auto"
+          >
+            cf/{codeforces.handle}
+          </ActionBar>
         </div>
 
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
-          <p className="text-xs uppercase text-zinc-400">Solved</p>
-          <p className="mt-1 text-3xl font-bold text-white">
-            {codeforces.solvedCount > 0 ? `${codeforces.solvedCount}+` : "—"}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">{codeforces.rank}</p>
-        </div>
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div>
-          <h3 className="mb-3 text-lg font-semibold text-white">
-            Recent Contests
-          </h3>
-          <RatingGraph history={codeforces.ratingHistory} />
-
-          {codeforces.topTags.length > 0 && (
-            <div className="mt-6">
-              <h4 className="mb-2 text-sm font-medium text-zinc-300">
-                Top Problem Tags
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {codeforces.topTags.map((item) => (
-                  <span
-                    key={item.tag}
-                    className="rounded bg-zinc-800 px-2 py-1 text-xs text-zinc-300"
+        {/* Unboxed Asymmetric Telemetry Layout */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left: Tabular Metrics + Minimalist Rating Graph */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col justify-between space-y-8 lg:col-span-5"
+          >
+            <div className="space-y-8">
+              {/* Top 3 Metrics — pure scale & dashed hairline */}
+              <div className="grid grid-cols-3 gap-3 border-y border-dashed border-[#d5d1c7]/[0.14] py-5 sm:gap-6 sm:py-6">
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
+                    Rating
+                  </p>
+                  <p
+                    className={`mt-2 font-mono text-xl font-light tabular-nums sm:text-3xl ${rankStyle.textClass}`}
                   >
-                    {item.tag} ({item.count})
-                  </span>
-                ))}
+                    <AnimatedNumber value={codeforces.rating} />
+                  </p>
+                  {codeforces.maxRating !== null && (
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] tabular-nums sm:text-[10px] sm:tracking-[0.14em]">
+                      max{" "}
+                      <span className={maxRankStyle.textClass}>
+                        {codeforces.maxRating}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
+                    Contests
+                  </p>
+                  <p className="mt-2 font-mono text-xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
+                    <AnimatedNumber
+                      value={codeforces.contestsCount || null}
+                    />
+                  </p>
+                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] sm:text-[10px] sm:tracking-[0.14em]">
+                    rated
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7e7a72] sm:text-[10px] sm:tracking-[0.2em]">
+                    Solved
+                  </p>
+                  <p className="mt-2 font-mono text-xl font-light text-[#fffaeb] tabular-nums sm:text-3xl">
+                    <AnimatedNumber
+                      value={
+                        codeforces.solvedCount > 0
+                          ? codeforces.solvedCount
+                          : null
+                      }
+                      suffix="+"
+                    />
+                  </p>
+                  <p className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#4c4a44] sm:text-[10px] sm:tracking-[0.14em]">
+                    {codeforces.rank}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
 
-        <div>
-          <h3 className="mb-3 text-lg font-semibold text-white">
-            Recent Accepted Submissions
-          </h3>
-          {codeforces.recentAccepted.length === 0 ? (
-            <p className="text-sm text-zinc-400">No submissions loaded yet.</p>
-          ) : (
-            <ul className="divide-y divide-zinc-800 rounded-lg border border-zinc-800">
-              {codeforces.recentAccepted.slice(0, 5).map((sub) => (
-                <li key={sub.id} className="p-3">
-                  <a
-                    href={sub.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 text-sm hover:text-yellow-400"
-                  >
-                    <span className="truncate">
-                      {sub.contestId}
-                      {sub.index}. {sub.name}
+              <RatingGraph
+                history={codeforces.ratingHistory}
+                accentHex={rankStyle.hex}
+              />
+            </div>
+
+            {codeforces.topTags.length > 0 && (
+              <div className="space-y-3 border-t border-dashed border-[#d5d1c7]/[0.12] pt-6">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72]">
+                  Frequent Problem Tags
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#d5d1c7] tabular-nums">
+                  {codeforces.topTags.map((t) => (
+                    <span key={t.tag}>
+                      {t.tag}{" "}
+                      <span className="text-[#ffd900]">×{t.count}</span>
                     </span>
-                    <span className="shrink-0 text-xs text-emerald-400">
-                      {sub.rating ?? "—"} · AC
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+                  ))}
+                </div>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Right: Unboxed Submissions Ledger */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col lg:col-span-7"
+          >
+            <div className="flex items-center justify-between border-b border-dashed border-[#d5d1c7]/[0.14] pb-4 font-mono text-[10px] uppercase tracking-[0.22em]">
+              <span className="text-[#eae6dc]">Recent Accepted Submissions</span>
+              <a
+                href={`https://codeforces.com/submissions/${codeforces.handle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#7e7a72] transition-colors hover:text-[#fffaeb]"
+              >
+                <span>View All</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+
+            {codeforces.recentAccepted.length === 0 ? (
+              <div className="flex flex-1 items-center justify-center py-16 font-mono text-xs uppercase tracking-[0.16em] text-[#7e7a72]">
+                Live submissions will appear here once synced.
+              </div>
+            ) : (
+              <div className="divide-y divide-dashed divide-[#d5d1c7]/[0.14]">
+                {codeforces.recentAccepted.slice(0, 4).map((sub, idx) => {
+                  const pStyle = getCFRankStyle(sub.rating);
+                  return (
+                    <motion.a
+                      key={sub.id}
+                      href={sub.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{
+                        duration: 0.42,
+                        delay: Math.min(idx * 0.05, 0.2),
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      onMouseEnter={() => playHover(1.0 + idx * 0.04)}
+                      onClick={() => playClick(1.08)}
+                      className="group relative flex items-center justify-between gap-4 py-4 pl-0 transition-all duration-200 hover:bg-[#ffd900]/[0.03] hover:pl-3"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 bottom-0 left-0 w-[2px] bg-[#ffd900] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      />
+                      <div className="flex min-w-0 items-baseline gap-3">
+                        <span className="shrink-0 font-mono text-xs text-[#9b978e] tabular-nums transition-colors group-hover:text-[#ffd900]">
+                          {sub.contestId}
+                          {sub.index}
+                        </span>
+                        <span className="truncate text-[15px] font-medium text-[#eae6dc] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#fffaeb]">
+                          {sub.name}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-4 font-mono text-xs">
+                        <span className={`tabular-nums ${pStyle.textClass}`}>
+                          {sub.rating ?? "—"}
+                        </span>
+                        <span className="text-[11px] uppercase tracking-[0.14em] text-emerald-400">
+                          AC
+                        </span>
+                      </div>
+                    </motion.a>
+                  );
+                })}
+              </div>
+            )}
+          </motion.div>
         </div>
       </div>
     </section>

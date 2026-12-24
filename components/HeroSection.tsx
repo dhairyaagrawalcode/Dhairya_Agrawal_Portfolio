@@ -1,8 +1,27 @@
 "use client";
 
-import React from "react";
+/**
+ * Hero Section (`components/HeroSection.tsx`)
+ * Opening above-the-fold introduction featuring live IST clock, scroll-split
+ * display typography with subtle 3D pointer parallax, interactive void-pull
+ * gesture, portrait + live Codeforces rating badge, bio, and primary CTAs
+ * (View Projects, Resume PDF, Contact).
+ */
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/constants";
+import { getCFRankStyle } from "@/lib/codeforces";
 import { SITE_CONFIG } from "@/data/portfolio";
+import { ActionBar } from "./ActionBar";
+import { useSound } from "./SoundProvider";
+import { useHorizontalNav } from "./HorizontalStage";
 import type { CodeforcesData, Profile } from "@/types/portfolio";
 
 interface HeroSectionProps {
@@ -16,95 +35,338 @@ export function HeroSection({
   codeforces,
   resumeUrl = SITE_CONFIG.resumeUrl,
 }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [istTime, setIstTime] = useState<string>("");
+  const [holdingField, setHoldingField] = useState(false);
+  const { playHover, playClick, startBreathe, stopBreathe } = useSound();
+  const { isHorizontal } = useHorizontalNav();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const lineOneX = useTransform(scrollYProgress, [0, 1], [0, -44]);
+  const lineTwoX = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.14]);
+
+  // Subtle 3D mouse-driven parallax depth on the hero stage
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const headlineShiftX = useSpring(mouseX, { stiffness: 110, damping: 24 });
+  const headlineShiftY = useSpring(mouseY, { stiffness: 110, damping: 24 });
+  const portraitShiftX = useTransform(headlineShiftX, (v) => -v * 0.7);
+  const portraitShiftY = useTransform(headlineShiftY, (v) => -v * 0.7);
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx * 14);
+    mouseY.set(ny * 10);
+  };
+
+  const handleHeroPointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setIstTime(`${formatted} IST`);
+      } catch {
+        setIstTime("IST");
+      }
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const handlePointerUp = () => {
+      if (holdingField) {
+        setHoldingField(false);
+        stopBreathe();
+        playClick(1.25);
+      }
+    };
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [holdingField, stopBreathe, playClick]);
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, input, textarea")) return;
+    setHoldingField(true);
+    startBreathe();
+  };
+
   const name = profile?.name || "Dhairya Agrawal";
   const bio =
     profile?.bio ||
-    "First-year B.Tech Computer Science student building web apps and practicing competitive programming on Codeforces.";
+    "Computer Science undergraduate at Newton School of Technology. I design and build modern web software, compete on Codeforces, and share what I learn along the way.";
   const college = profile?.college || SITE_CONFIG.college;
   const photoUrl = profile?.photo_url;
+  const rankStyle = getCFRankStyle(codeforces.rating);
 
   return (
     <section
       id="about"
-      className="flex flex-col gap-8 border-b border-zinc-800 py-16 md:flex-row md:items-center md:justify-between md:py-24"
+      ref={sectionRef}
+      onPointerDown={handleStagePointerDown}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
+      className={`relative mx-auto flex max-w-6xl scroll-mt-20 flex-col justify-between overflow-x-clip px-5 pt-10 pb-16 select-none sm:select-auto sm:px-8 sm:pt-14 sm:pb-24 ${
+        isHorizontal ? "min-h-[76dvh]" : "min-h-[calc(100dvh-4rem)]"
+      }`}
     >
-      <div className="max-w-2xl space-y-5">
-        <p className="text-xs uppercase tracking-wider text-yellow-400">
-          {college} · {SITE_CONFIG.graduationWindow}
-        </p>
+      {/* Whisper-quiet top metadata row */}
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.18em] text-[#b4b0a6]"
+      >
+        <div className="inline-flex items-center gap-2.5">
+          <span
+            className="h-2 w-2 bg-[#ffd900] transition-transform duration-300"
+            style={{ transform: holdingField ? "scale(1.6)" : "scale(1)" }}
+            aria-hidden="true"
+          />
+          <span className="text-[#eae6dc]">{SITE_CONFIG.availability}</span>
+        </div>
 
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          Hi, I&apos;m {name}
+        <div className="flex items-center gap-3 tabular-nums">
+          <span className="hidden sm:inline">{college}</span>
+          <span className="hidden sm:inline text-[#7e7a72]">/</span>
+          <span>{istTime || SITE_CONFIG.location}</span>
+        </div>
+      </motion.div>
+
+      {/* Monumental Asymmetric Staggered Display Statement */}
+      <motion.div
+        style={{ opacity: heroOpacity, x: headlineShiftX, y: headlineShiftY }}
+        animate={{ scale: holdingField ? 0.98 : 1 }}
+        transition={{ type: "spring", stiffness: 220, damping: 24 }}
+        className="relative my-auto py-14 sm:py-20 will-change-transform"
+      >
+        <div className="mb-5 font-mono text-xs uppercase tracking-[0.22em]">
+          <p className="text-[#ffd900]">
+            {name} — B.Tech {SITE_CONFIG.graduationWindow}
+          </p>
+        </div>
+
+        <h1
+          className={`text-[clamp(2.3rem,8.8vw,6.6rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-[#fffaeb] transition-[text-shadow] duration-200 ${
+            holdingField ? "chromatic-active" : ""
+          }`}
+        >
+          <span className="block overflow-hidden pb-1">
+            <motion.span
+              style={{ x: lineOneX }}
+              initial={{ y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{
+                duration: 0.82,
+                delay: 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="block"
+            >
+              Building fast web
+            </motion.span>
+          </span>
+          <span className="block overflow-hidden pb-2">
+            <motion.span
+              style={{ x: lineTwoX }}
+              initial={{ y: "110%" }}
+              animate={{ y: "0%" }}
+              transition={{
+                duration: 0.88,
+                delay: 0.18,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="block pl-[3vw] font-serif italic font-normal tracking-[-0.015em] text-[#ffd900] sm:pl-[8vw]"
+            >
+              &amp; solving algorithms.
+            </motion.span>
+          </span>
         </h1>
 
-        <p className="text-base leading-relaxed text-zinc-300">{bio}</p>
-
-        <p className="text-sm text-zinc-400">
-          Codeforces:{" "}
-          <a
-            href={`https://codeforces.com/profile/${codeforces.handle}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-yellow-400 underline"
-          >
-            {codeforces.handle}
-          </a>{" "}
-          (Rating: {codeforces.rating ?? "—"}, {codeforces.rank})
-        </p>
-
-        <div className="flex flex-wrap gap-3 pt-2">
-          <a
+        {/* Quiet scroll cue */}
+        <div className="mt-7 flex items-center justify-end">
+          <motion.a
             href="#projects"
-            className="rounded bg-yellow-400 px-4 py-2 text-sm font-medium text-black hover:bg-yellow-300"
+            onMouseEnter={() => playHover(1.04)}
+            onClick={() => playClick(1)}
+            aria-label="Scroll to Projects"
+            className="hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#b4b0a6] transition-colors hover:text-[#ffd900] sm:inline-flex"
           >
-            View Projects
-          </a>
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:border-zinc-500"
-          >
-            Resume PDF
-          </a>
-          <a
-            href="#contact"
-            className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:border-zinc-500"
-          >
-            Contact
-          </a>
+            <span>{isHorizontal ? "Scroll Sideways" : "View Projects"}</span>
+            {isHorizontal ? (
+              <motion.span
+                animate={{ x: [0, 5, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="text-[#ffd900]"
+              >
+                →
+              </motion.span>
+            ) : (
+              <motion.span
+                animate={{ y: [0, 4, 0] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="text-[#ffd900]"
+              >
+                ↓
+              </motion.span>
+            )}
+          </motion.a>
         </div>
+      </motion.div>
 
-        <div className="flex flex-wrap gap-4 pt-2 text-sm text-zinc-400">
-          {SOCIAL_LINKS.map((soc) => (
+      {/* Lower Asymmetric Editorial Split — frameless portrait + right-offset reading column */}
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="grid grid-cols-1 items-end gap-10 border-t border-dashed border-[#d5d1c7]/[0.14] pt-8 lg:grid-cols-12 lg:gap-12"
+      >
+        {/* Left: Interactive Portrait + Live CF Line */}
+        <div className="flex items-center gap-5 lg:col-span-5">
+          <motion.div
+            style={{ x: portraitShiftX, y: portraitShiftY }}
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+            className="group/pic relative h-20 w-20 shrink-0 overflow-hidden border border-[#ffd900]/25 bg-[#0d0d0c] will-change-transform sm:h-24 sm:w-24"
+          >
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={name}
+                className="h-full w-full object-cover object-center grayscale-[18%] contrast-[1.05] transition-all duration-500 group-hover/pic:scale-105 group-hover/pic:grayscale-0"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <span className="font-serif italic text-3xl text-[#ffd900]/60">
+                  DA
+                </span>
+              </div>
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#ffd900]/15 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/pic:opacity-100"
+            />
+          </motion.div>
+
+          <div className="min-w-0 space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7e7a72]">
+              Codeforces Telemetry
+            </p>
             <a
-              key={soc.id}
-              href={soc.url}
+              href={`https://codeforces.com/profile/${codeforces.handle}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white"
+              onMouseEnter={() => playHover(1.1)}
+              onClick={() => playClick(1.1)}
+              data-cursor-label="PROFILE"
+              className="group inline-flex items-center gap-2 font-mono text-xs text-[#eae6dc] transition-colors hover:text-[#fffaeb]"
             >
-              {soc.name}
+              <span className="truncate">{codeforces.handle}</span>
+              <span className="text-[#4c4a44]">/</span>
+              <span
+                className={`font-semibold tabular-nums ${rankStyle.textClass}`}
+              >
+                {codeforces.rating ?? "—"}
+              </span>
+              <ArrowUpRight
+                className="h-3 w-3 text-[#7e7a72] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#ffd900]"
+                aria-hidden="true"
+              />
             </a>
-          ))}
-        </div>
-      </div>
-
-      {/* Profile Image */}
-      <div className="shrink-0">
-        {photoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photoUrl}
-            alt={name}
-            className="h-36 w-36 rounded-full border border-zinc-700 object-cover sm:h-44 sm:w-44"
-          />
-        ) : (
-          <div className="flex h-36 w-36 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-3xl font-semibold text-yellow-400 sm:h-44 sm:w-44">
-            DA
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#4c4a44]">
+              {codeforces.rank} ·{" "}
+              {codeforces.solvedCount > 0
+                ? `${codeforces.solvedCount}+ solved`
+                : "Active"}
+            </p>
           </div>
-        )}
-      </div>
+        </div>
+
+        {/* Right: Clear Editorial Bio + Primary CTAs (Projects, Resume PDF, Contact) */}
+        <div className="space-y-6 lg:col-span-7">
+          <p className="max-w-[54ch] text-base leading-[1.72] text-[#c5c1b7] sm:text-[17px]">
+            {bio}
+          </p>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <ActionBar
+              href="#projects"
+              variant="primary"
+              arrow="down-right"
+              className="w-full sm:w-auto sm:min-w-[185px]"
+            >
+              View Projects
+            </ActionBar>
+
+            <ActionBar
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              arrow="up-right"
+              icon={<FileText className="h-3.5 w-3.5" aria-hidden="true" />}
+              className="w-full sm:w-auto sm:min-w-[175px]"
+            >
+              Resume PDF
+            </ActionBar>
+
+            <ActionBar
+              href="#contact"
+              arrow="right"
+              className="w-full sm:w-auto sm:min-w-[165px]"
+            >
+              Contact
+            </ActionBar>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-xs uppercase tracking-[0.16em]">
+            {SOCIAL_LINKS.map((soc) => (
+              <a
+                key={soc.id}
+                href={soc.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseEnter={() => playHover(1.05)}
+                onClick={() => playClick(1)}
+                className="text-[#b4b0a6] transition-colors hover:text-[#ffd900]"
+              >
+                {soc.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
