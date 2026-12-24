@@ -1,5 +1,7 @@
 "use client";
 
+// Block-glyph (`░▒▓`) decode text animation
+
 /**
  * Block-Glyph Scramble Text (`components/ScrambleText.tsx`)
  * Reveals text by decoding block glyphs (`░▒▓`) into final characters over a

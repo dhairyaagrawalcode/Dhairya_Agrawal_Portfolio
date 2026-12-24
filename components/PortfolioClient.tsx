@@ -1,5 +1,7 @@
 "use client";
 
+// Main Page
+
 /**
  * Portfolio Client Shell (`components/PortfolioClient.tsx`)
  * Top-level client boundary that wraps the entire app in Framer Motion's

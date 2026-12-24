@@ -1,9 +1,12 @@
+"use client";
+
 /**
  * Site Footer (`components/Footer.tsx`)
  * Minimal colophon displaying copyright year, college graduation window,
- * and external social links in vertical scroll mode.
+ * external social links, and a scroll-linked monumental watermark signature.
  */
-import React from "react";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 interface FooterProps {
@@ -11,9 +14,21 @@ interface FooterProps {
 }
 
 export function Footer({ name }: FooterProps) {
+  const footerRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+
+  const wordmarkX = useTransform(scrollYProgress, [0, 1], ["-4%", "2%"]);
+  const wordmarkOpacity = useTransform(scrollYProgress, [0, 0.75, 1], [0.02, 0.09, 0.14]);
+
   return (
-    <footer className="border-t border-dashed border-[#d5d1c7]/[0.12] bg-[#070707] py-12 pb-28 sm:pb-24">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
+    <footer
+      ref={footerRef}
+      className="relative overflow-hidden border-t border-dashed border-[#d5d1c7]/[0.12] bg-[#070707] pt-12 pb-10 sm:pt-14 sm:pb-8"
+    >
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7e7a72] tabular-nums">
           <span>
             &copy; {new Date().getFullYear()} {name}
@@ -35,6 +50,19 @@ export function Footer({ name }: FooterProps) {
             </a>
           ))}
         </div>
+      </div>
+
+      {/* Scroll-linked monumental signature watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative mt-8 select-none overflow-hidden px-2 sm:mt-10"
+      >
+        <motion.p
+          style={{ x: wordmarkX, opacity: wordmarkOpacity }}
+          className="whitespace-nowrap text-center font-serif text-[clamp(3.25rem,13.5vw,12rem)] italic leading-[0.82] tracking-[-0.03em] text-[#ffd900] will-change-transform"
+        >
+          {name}
+        </motion.p>
       </div>
     </footer>
   );

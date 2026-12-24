@@ -1,5 +1,7 @@
 "use client";
 
+// Starting welcome animation curtain (Skip / Esc supported)
+
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScrambleText } from "./ScrambleText";

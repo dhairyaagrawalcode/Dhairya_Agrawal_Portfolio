@@ -204,13 +204,24 @@ export function RatingGraph({ history, accentHex }: RatingGraphProps) {
                 className="cursor-pointer"
               >
                 <circle cx={pt.x} cy={pt.y} r="12" fill="transparent" />
-                <circle
+                <motion.circle
                   cx={pt.x}
                   cy={pt.y}
                   r={isActive ? 4.5 : 2.75}
                   fill="#070707"
                   stroke={isActive ? "#ffd900" : accentHex}
                   strokeWidth="1.75"
+                  initial={{ scale: 0, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{
+                    duration: 0.28,
+                    delay:
+                      points.length > 1
+                        ? (i / (points.length - 1)) * 0.85
+                        : 0.2,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                 />
               </g>
             );

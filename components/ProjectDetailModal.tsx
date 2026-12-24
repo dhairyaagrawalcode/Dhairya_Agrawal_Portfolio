@@ -1,5 +1,7 @@
 "use client";
 
+// Native <dialog> popup for each project's case study 
+
 /**
  * Project Case-Study Modal (`components/ProjectDetailModal.tsx`)
  * Accessible native `<dialog>` overlay presenting each project's Problem Solved,

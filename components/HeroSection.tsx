@@ -295,7 +295,9 @@ export function HeroSection({
             >
               <span className="truncate">{codeforces.handle}</span>
               <span className="text-[#4c4a44]">/</span>
-              <span className={`font-semibold tabular-nums ${rankStyle.textClass}`}>
+              <span
+                className={`font-semibold tabular-nums ${rankStyle.textClass}`}
+              >
                 {codeforces.rating ?? "—"}
               </span>
               <ArrowUpRight

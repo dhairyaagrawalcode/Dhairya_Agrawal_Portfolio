@@ -1,5 +1,7 @@
 "use client";
 
+// Handles Vertical (default) vs Horizontal (desktop) layout modes
+
 /**
  * Dual-Mode Layout Stage (`components/HorizontalStage.tsx`)
  * Orchestrates Vertical (default, mobile/tablet + optional desktop) and

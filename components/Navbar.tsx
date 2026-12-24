@@ -29,9 +29,69 @@ export function Navbar({
   resumeUrl = SITE_CONFIG.resumeUrl,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
   const rankStyle = getCFRankStyle(codeforces.rating);
   const { playHover, playClick, playModalOpen, playModalClose } = useSound();
   const { isDesktop, isHorizontal, toggleLayoutMode } = useHorizontalNav();
+
+  // Track which vertical section is in view to glide the active navbar underline
+  useEffect(() => {
+    if (isHorizontal) return;
+
+    const sectionIds = NAV_LINKS.map((l) => l.href.replace(/^#/, ""));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const heroEl = document.getElementById("about");
+    const visibleMap = new Map<string, number>();
+
+    const updateActive = () => {
+      // Clear highlight when back at the top Hero section
+      if (heroEl && heroEl.getBoundingClientRect().bottom > window.innerHeight * 0.55) {
+        setActiveHref(null);
+        return;
+      }
+
+      let bestId: string | null = null;
+      let bestRatio = 0;
+      for (const id of sectionIds) {
+        const ratio = visibleMap.get(id) ?? 0;
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestId = id;
+        }
+      }
+      if (bestId) setActiveHref(`#${bestId}`);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          visibleMap.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRatio : 0,
+          );
+        }
+        updateActive();
+      },
+      {
+        rootMargin: "-20% 0px -35% 0px",
+        threshold: [0, 0.15, 0.35, 0.6, 0.85],
+      },
+    );
+
+    for (const el of elements) observer.observe(el);
+    window.addEventListener("scroll", updateActive, { passive: true });
+    updateActive();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActive);
+    };
+  }, [isHorizontal]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -97,17 +157,38 @@ export function Navbar({
               aria-label="Primary"
               className="hidden md:flex items-center gap-5 lg:gap-9 xl:gap-12"
             >
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onMouseEnter={() => playHover(1.02)}
-                  onClick={() => playClick(1.05)}
-                  className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b4b0a6] transition-colors duration-200 hover:text-[#fffaeb] lg:text-xs"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const isActive = activeHref === link.href;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onMouseEnter={() => playHover(1.02)}
+                    onClick={() => {
+                      playClick(1.05);
+                      setActiveHref(link.href);
+                    }}
+                    className={`relative py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 lg:text-xs ${
+                      isActive
+                        ? "text-[#ffd900]"
+                        : "text-[#b4b0a6] hover:text-[#fffaeb]"
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-indicator"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 36,
+                        }}
+                        className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-[#ffd900]"
+                      />
+                    )}
+                  </a>
+                );
+              })}
             </nav>
           )}
 
