@@ -65,39 +65,38 @@ export function ContactSection() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-xl space-y-4 rounded-lg border border-zinc-800 bg-zinc-900/50 p-6"
-      >
-        <div>
-          <label htmlFor="contact-name" className="block text-sm text-zinc-300">
-            Name
-          </label>
-          <input
-            id="contact-name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your name"
-            className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-yellow-400"
-          />
-        </div>
+      <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+        <div className="flex flex-col gap-6 sm:flex-row">
+          <div className="flex-1">
+            <label htmlFor="contact-name" className="block text-sm text-zinc-300">
+              Name
+            </label>
+            <input
+              id="contact-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className="mt-1 w-full border-b border-zinc-700 bg-transparent py-2 text-sm text-white outline-none focus:border-yellow-400"
+            />
+          </div>
 
-        <div>
-          <label
-            htmlFor="contact-email"
-            className="block text-sm text-zinc-300"
-          >
-            Email
-          </label>
-          <input
-            id="contact-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-yellow-400"
-          />
+          <div className="flex-1">
+            <label
+              htmlFor="contact-email"
+              className="block text-sm text-zinc-300"
+            >
+              Email
+            </label>
+            <input
+              id="contact-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="mt-1 w-full border-b border-zinc-700 bg-transparent py-2 text-sm text-white outline-none focus:border-yellow-400"
+            />
+          </div>
         </div>
 
         <div>
@@ -109,11 +108,11 @@ export function ContactSection() {
           </label>
           <textarea
             id="contact-message"
-            rows={4}
+            rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your message..."
-            className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-yellow-400"
+            className="mt-1 w-full resize-none border-b border-zinc-700 bg-transparent py-2 text-sm text-white outline-none focus:border-yellow-400"
           />
         </div>
 

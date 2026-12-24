@@ -26,11 +26,7 @@ export function PortfolioClient({ data }: PortfolioClientProps) {
 
   return (
     <div className="min-h-screen bg-[#0b0b0c] text-[#e5e5e5]">
-      <Navbar
-        name={displayName}
-        codeforces={data.codeforces}
-        resumeUrl={resumeUrl}
-      />
+      <Navbar name={displayName} codeforces={data.codeforces} />
 
       <main className="mx-auto max-w-5xl px-4 sm:px-6">
         <HeroSection

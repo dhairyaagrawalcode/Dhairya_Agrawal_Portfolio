@@ -2,20 +2,14 @@
 
 import React, { useState } from "react";
 import { NAV_LINKS } from "@/lib/constants";
-import { SITE_CONFIG } from "@/data/portfolio";
 import type { CodeforcesData } from "@/types/portfolio";
 
 interface NavbarProps {
   name: string;
   codeforces: CodeforcesData;
-  resumeUrl?: string;
 }
 
-export function Navbar({
-  name,
-  codeforces,
-  resumeUrl = SITE_CONFIG.resumeUrl,
-}: NavbarProps) {
+export function Navbar({ name, codeforces }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -36,14 +30,6 @@ export function Navbar({
               {link.label}
             </a>
           ))}
-          <a
-            href={resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded border border-zinc-700 px-3 py-1 text-xs text-zinc-200 hover:border-zinc-500"
-          >
-            Resume
-          </a>
         </nav>
 
         {/* Right Info / Mobile Button */}
@@ -81,15 +67,6 @@ export function Navbar({
                 {link.label}
               </a>
             ))}
-            <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMenuOpen(false)}
-              className="text-sm text-yellow-400 hover:underline"
-            >
-              Resume PDF
-            </a>
           </div>
         </nav>
       )}
